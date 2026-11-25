@@ -48,12 +48,13 @@ namespace Purchases.Controllers
             {
                 if (!db.CurrencyTypes.Any(x => x.Id == CurrencyTypeId && x.IsLocalCurrency == true))
                 {
-                    if (!db.CurrencyDetails.Any(x => x.CurrencyTypeId == CurrencyTypeId && x.Month == ExchangeDate.Month && x.Year == ExchangeDate.Year))
+                    if (!db.CurrencyDetails.Any(x => x.CurrencyTypeId == CurrencyTypeId && x.DateOfExchangeRate == ExchangeDate))
                     {
                         CurrencyDetail obj = new CurrencyDetail();
 
                         obj.CurrencyTypeId = CurrencyTypeId;
                         obj.ExchangeRate = ExchangeRate;
+                        obj.DateOfExchangeRate = ExchangeDate;
                         obj.Month = ExchangeDate.Month;
                         obj.Year = ExchangeDate.Year;
                         obj.IsActive = true;
@@ -84,12 +85,13 @@ namespace Purchases.Controllers
             {
                 if (!db.CurrencyTypes.Any(x => x.Id == CurrencyTypeId && x.IsLocalCurrency == true))
                 {
-                    if (db.CurrencyDetails.Any(x => x.Id == Id))
+                    if (db.CurrencyDetails.Any(x => x.Id == Id || (x.CurrencyTypeId == CurrencyTypeId && x.DateOfExchangeRate == ExchangeDate)))
                     {
                         CurrencyDetail obj = db.CurrencyDetails.Find(Id);
 
                         obj.CurrencyTypeId = CurrencyTypeId;
                         obj.ExchangeRate = ExchangeRate;
+                        obj.DateOfExchangeRate = ExchangeDate;
                         obj.Month = ExchangeDate.Month;
                         obj.Year = ExchangeDate.Year;
                         obj.IsActive = true;

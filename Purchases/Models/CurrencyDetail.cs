@@ -24,6 +24,7 @@ namespace Purchases.Models
         public Nullable<System.DateTime> CreationDate { get; set; }
         public string UpdatedBy { get; set; }
         public Nullable<System.DateTime> UpdatingDate { get; set; }
+        public Nullable<System.DateTime> DateOfExchangeRate { get; set; }
     
         public virtual CurrencyType CurrencyType { get; set; }
         public virtual AspNetUser AspNetUser { get; set; }

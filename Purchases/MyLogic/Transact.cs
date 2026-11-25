@@ -53,7 +53,7 @@ namespace Purchases.MyLogic
                     exchangeRate = p.ExchangeRate == null ? 0 : p.ExchangeRate,
                     transactionDateStr = p.TransactionDate.Value.Year.ToString() + "/" + p.TransactionDate.Value.Month.ToString() + "/" + p.TransactionDate.Value.Day.ToString(),
                     note = p.Note,
-                    recipient = p.Recipient==null? "غير مدخل" : p.Recipient,
+                    recipient = p.Recipient == null ? "غير مدخل" : p.Recipient,
                 }).ToList();
 
                 return data;
@@ -170,7 +170,7 @@ namespace Purchases.MyLogic
                     string textAmount = b.ChangeNumberToText(data.Sum(x => x.debit).ToString(), 0);
                     string recipient = data.FirstOrDefault().recipient;
 
-                    int res = obj.SaveData(tra.Id, tra.TransactionDate.Value.ToShortDateString(), tra.Id, data.Sum(x => x.credit).ToString(), textAmount, checkNo, recipient, userid);
+                    int res = obj.SaveData(db, tra.Id, tra.TransactionDate.Value.ToShortDateString(), tra.Id, data.Sum(x => x.credit).ToString(), textAmount, checkNo, recipient, checkType: 1, userid);
 
                     if (res > 0)
                     {
@@ -221,9 +221,9 @@ namespace Purchases.MyLogic
                 {
                     Transaction transaction = db.Transactions.Find(Id);
                     var debitData = db.TransactionDetails.Where(x => x.TransactionId == Id & x.BalanceId != null);
-                    
+
                     if (debitData.Any())
-                    { 
+                    {
                         transaction.HasAddedTax = HasAddedTax;
                         transaction.UpdatedBy = userid;
                         transaction.UpdatingDate = DateTime.Today;
@@ -269,14 +269,14 @@ namespace Purchases.MyLogic
                             BalanceObj.RelativeDeviation += debitAmount;
                             item.Debit = Convert.ToDecimal(Math.Round((double)(item.Debit / (decimal)1.17), 2));
                         }
-                        
+
                         db.Entry(item).State = EntityState.Modified;
                         db.Entry(BalanceObj).State = EntityState.Modified;
                         db.SaveChanges();
                     }
 
 
-                    decimal? sumOfDebit = db.TransactionDetails.Where(x => x.TransactionId == Id & x.Debit > 0).Sum(s=>s.Debit);
+                    decimal? sumOfDebit = db.TransactionDetails.Where(x => x.TransactionId == Id & x.Debit > 0).Sum(s => s.Debit);
 
                     // الكود ده يشتغل لمن 
                     List<int> NotAppliabaleItems = new List<int>();
@@ -293,7 +293,7 @@ namespace Purchases.MyLogic
                         decimal? newCredit = Convert.ToDecimal(Math.Round((double)item.Debit * 0.17));
                         //هنا التاثير علي الموازنة زيادة او نقصان
                         if (HasAddedTax) // مفترض نزيد نسبة 17% من اصل المبلغ لي بند الموازنة
-                        {   
+                        {
                             //item.Credit = item.Credit + (item.Debit * (decimal)0.17);
                             //decimal? taxs = db.TransactionDetails.Any(x => x.TransactionId == Id & NotAppliabaleItems.Contains(x.AccTreeId) & x.Credit > 0)? 
                             //    db.TransactionDetails.Where(x => x.TransactionId == Id & NotAppliabaleItems.Contains(x.AccTreeId) & x.Credit > 0).Sum(s => s.Credit):0;
@@ -338,9 +338,9 @@ namespace Purchases.MyLogic
                     Transaction transaction = db.Transactions.Find(Id);
 
                     if (!HasAddedTax)
-                    { 
+                    {
                         AddedTaxPercent = transaction.AddedTaxPercent;
-                        AddedTaxPercentPlus =transaction.AddedTaxPercent + 1; // for example 0.17 ==> 1.17 
+                        AddedTaxPercentPlus = transaction.AddedTaxPercent + 1; // for example 0.17 ==> 1.17 
                     }
                     else
                     {
@@ -348,7 +348,7 @@ namespace Purchases.MyLogic
                         AddedTaxPercentPlus = addedTaxPercent + 1; // for example 0.17 ==> 1.17 
                     }
 
-                        var debitData = db.TransactionDetails.Where(x => x.TransactionId == Id & x.BalanceId != null);
+                    var debitData = db.TransactionDetails.Where(x => x.TransactionId == Id & x.BalanceId != null);
 
                     if (debitData.Any())
                     {
@@ -465,10 +465,10 @@ namespace Purchases.MyLogic
                     Transaction transaction = db.Transactions.Find(Id);
                     var TransactionDetailsList = db.TransactionDetails.Where(x => x.TransactionId == Id).ToList();
 
-                    if(TransactionDetailsList.Any(q=> q.AccTreeId == 228 ) && HasTax == true)
+                    if (TransactionDetailsList.Any(q => q.AccTreeId == 228) && HasTax == true)
                         return -200;
 
-                    decimal ? AddedTaxPercent = 0;
+                    decimal? AddedTaxPercent = 0;
                     var debitData = TransactionDetailsList.Where(x => x.TransactionId == Id & x.BalanceId != null);
 
                     if (debitData.Any())
@@ -581,15 +581,15 @@ namespace Purchases.MyLogic
             try
             {
                 Transaction transaction = db.Transactions.Find(Id);
-                
+
                 transaction.UpdatedBy = userid;
                 transaction.UpdatingDate = DateTime.Today;
 
                 int stampId = Convert.ToInt32(ConstValEnum.StampId);
                 var creditAccount = db.TransactionDetails.Where(x => x.TransactionId == Id & x.Credit > 0).FirstOrDefault();
-                
+
                 //هنا معناها انه الدمغعة غير مضافة من قبل لانه لو بقت مضافة من قبل مفترض نحذفها في الجزء الاسفل
-                if (!db.TransactionDetails.Any(x=>x.TransactionId == Id & x.AccTreeId == stampId))
+                if (!db.TransactionDetails.Any(x => x.TransactionId == Id & x.AccTreeId == stampId))
                 {
                     // هنا نضيف صف للدمغة في الجانب الدائن
                     TransactionDetail transDetCredit = new TransactionDetail();
@@ -623,7 +623,7 @@ namespace Purchases.MyLogic
                     stampObj.Credit = StampValue;
                     stampObj.Debit = 0;
                 }
-                
+
                 db.Entry(creditAccount).State = EntityState.Modified;
                 db.Entry(transaction).State = EntityState.Modified;
                 db.SaveChanges();
@@ -718,9 +718,9 @@ namespace Purchases.MyLogic
                 data.Add(obj);
             }
 
-            return data.OrderBy(x=> x.debit).ToList();
+            return data.OrderBy(x => x.debit).ToList();
         }
-        
+
         // حذف صف واحد في تفاصيل الحركة
         public int DeleteDetailsData(int Id, string userid)
         {
@@ -847,16 +847,16 @@ namespace Purchases.MyLogic
 
                     // إضافة البنود الجديدة
                     var existingAccIds = existingDetails.Select(x => x.AccTreeId).ToList();
-                    var newItems = data.Where(x => !existingAccIds.Contains(x.accTrreId??0));
+                    var newItems = data.Where(x => !existingAccIds.Contains(x.accTrreId ?? 0));
                     foreach (var item in newItems)
                     {
                         var newDetail = new TransactionDetail
                         {
-                            AccTreeId = item.accTrreId??0,
+                            AccTreeId = item.accTrreId ?? 0,
                             BalanceId = item.balanceId,
                             Credit = item.credit,
                             Debit = item.debit,
-                            TransactionId = transactionId??0,
+                            TransactionId = transactionId ?? 0,
                             Note = item.note,
                             CreatedBy = userid,
                             CreationDate = DateTime.Now
@@ -869,16 +869,16 @@ namespace Purchases.MyLogic
                     }
 
                     db.SaveChanges();
-                    
+
                     transaction.Commit();
 
                     // اذا العملية فيها 17% قيمة مضافة عدل المبالغ حسب المبالغ الجديدة
-                    if(transObj.HasAddedTax == true)
+                    if (transObj.HasAddedTax == true)
                     {
                         this.Add17Tax(transObj.Id, true, userid);
                     }
 
-                    if (!data.Any(x=> x.accTrreId == 228) && transObj.HasTax == true)
+                    if (!data.Any(x => x.accTrreId == 228) && transObj.HasTax == true)
                     {
                         this.AddTax(transObj.Id, true, userid);
                     }

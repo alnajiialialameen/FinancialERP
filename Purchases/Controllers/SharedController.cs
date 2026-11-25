@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 
@@ -350,17 +351,17 @@ namespace Purchases.Controllers
                         if (CurrentCheckNo > 0 && bankId > 0)
                         {
                             //الاضافة في الشيكات
-                            int res1 = printCheckObj.SaveData(res, TransactionDate.Value.ToShortDateString(), res, modal.Sum(x => x.debit).ToString(),
-                                                              textAmount, CurrentCheckNo.ToString(), recipient, userid);
+                            //int res1 = printCheckObj.SaveData(res, TransactionDate.Value.ToShortDateString(), res, modal.Sum(x => x.debit).ToString(),
+                            //                                  textAmount, CurrentCheckNo.ToString(), recipient, userid);
 
-                            if (res1 > 0)
-                            {
-                                return Json(new { Message = " تمت عملية الحفظ بنجاح ", Title = "نجاح", Status = "success" });
-                            }
-                            else
-                            {
-                                return Json(new { Message = "تم الحفظ بنجاح - لكن بيانات الشيك غير محفوظة", Title = "تنبيه", Status = "warning" });
-                            }
+                            //if (res1 > 0)
+                            //{
+                            //    return Json(new { Message = " تمت عملية الحفظ بنجاح ", Title = "نجاح", Status = "success" });
+                            //}
+                            //else
+                            //{
+                            //    return Json(new { Message = "تم الحفظ بنجاح - لكن بيانات الشيك غير محفوظة", Title = "تنبيه", Status = "warning" });
+                            //}
                         }
 
                         return Json(new { Message = " تمت عملية الحفظ بنجاح ", Title = "نجاح", Status = "success" });
@@ -392,7 +393,67 @@ namespace Purchases.Controllers
 
         // Shared/Create
         [HttpPost]
-        public ActionResult Create(List<TransactionVM> modal)
+        public async Task<ActionResult> Create(List<TransactionVM> modal)
+        {
+            try
+            {
+                var userid = User.Identity.GetUserId();
+                var firstObj = modal.FirstOrDefault();
+
+                // اذا العملية هي تحويل بنكى والبنكين بي نفس العملة مفترض يكون سعر الصرف 1 غير كده مفترض اجلبه من اسعار الصرف
+                // اما اذا كان عملية عادية وليست تحويل بنكي يبقى يجيبه عادي
+                if(firstObj.documentTypeId == 5) // تحويل بنكي
+                {
+                    int? FirstBankAccountCurrencyType = null;
+                    int? SecondBankAccountCurrencyType = null;
+
+                    foreach (var item in modal)
+                    {
+                        if (!obj.IsItBankAccount(item.accTrreId ?? 0))
+                            continue;
+
+                        int currencyTypeId = obj.GetBankAccountCurrencyTypeId(item.accTrreId ?? 0);
+
+                        if (FirstBankAccountCurrencyType == null)
+                            FirstBankAccountCurrencyType = currencyTypeId;
+                        else
+                            SecondBankAccountCurrencyType = currencyTypeId;
+                    }
+
+                    if (FirstBankAccountCurrencyType == SecondBankAccountCurrencyType)
+                        modal.ForEach(q => q.exchangeRate = 1);
+                    else
+                    {
+                        var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                        modal.ForEach(q => q.exchangeRate = ExchangeRate);
+                    }
+                }
+
+                int res = obj.Create(modal, userid);
+
+                if (res == -1000)
+                {
+                    return Json(new { Message = "العام المالي مقفول او غير موجود‘ لا يمكن اجراء اي اعملية", Title = "خطأ", Status = "error" });
+                }
+
+                if (res > 0)
+                {
+                    return Json(new { Message = " تمت عملية الحفظ بنجاح ", Title = "نجاح", Status = "success" });
+                }
+                else
+                {
+                    return Json(new { Message = " عفوا لم تتم عملية الحفظ بنجاح ", Title = "خطأ", Status = "error" });
+                }
+            }
+            catch (Exception e)
+            {
+                return Json(new { Message = " عفوا حدث خطأ اثناء العملية (Exception) ", Title = "خطأ", Status = "error" });
+            }
+        }
+
+        // Shared/Create
+        [HttpPost]
+        public ActionResult CreateOld(List<TransactionVM> modal)
         {
             try
             {
@@ -580,5 +641,15 @@ namespace Purchases.Controllers
             return new JsonResult { Data = data, MaxJsonLength = 50000000, JsonRequestBehavior = JsonRequestBehavior.AllowGet };
         }
 
+
+        public ActionResult GetAllTaxIds(string q)
+        {
+            var userId = User.Identity.GetUserId();
+            var data = obj.GetAllTaxIds(q);
+
+            return new JsonResult { Data = data, MaxJsonLength = 50000000, JsonRequestBehavior = JsonRequestBehavior.AllowGet };
+        }
+
+        
     }
 }

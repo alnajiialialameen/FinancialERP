@@ -927,6 +927,67 @@ namespace Purchases.MyLogic
             }
         }
 
+        public List<TransactionVM> GetTaxInDateRange(DateTime? dateFrom, DateTime? dateTo, int? accTreeId, int? bankId, string userId)
+        {
+            List<TransactionVM> data = new List<TransactionVM>();
+            SharedClass cs = new SharedClass();
+
+            try
+            {
+                List<Transaction> dList = new List<Transaction>();
+                int? financialCycleId = cs.GetUserCurrentFinancialCycleId(userId);
+
+                if (dateFrom != null & dateTo != null)
+                {
+                    dList = db.Transactions.Where(x =>
+                    x.FinancialCycleId == financialCycleId &&
+                    x.TransactionDetails.Any(t => t.AccTreeId == accTreeId && t.Credit > 0) &&
+                    DbFunctions.TruncateTime(x.TransactionDate) >= DbFunctions.TruncateTime(dateFrom) &&
+                    DbFunctions.TruncateTime(x.TransactionDate) <= DbFunctions.TruncateTime(dateTo)).ToList();
+                }
+                else
+                {
+                    dList = db.Transactions.Where(x =>
+                    x.FinancialCycleId == financialCycleId &&
+                    x.TransactionDetails.Any(t => t.AccTreeId == accTreeId && t.Credit > 0)).ToList();
+                }
+
+                if (bankId.HasValue)
+                {
+                    dList = dList.Where(x => x.TransactionDetails.Any(t => t.AccTreeId == bankId)).ToList();
+                }
+
+                var PrintCheckList = db.PrintChecks.ToList();
+
+                foreach (var item in dList)
+                { 
+                    var myObj = item.TransactionDetails.FirstOrDefault(x => x.TransactionId == item.Id && x.AccTreeId == accTreeId);
+
+                    TransactionVM Obj = new TransactionVM();
+
+                    Obj.id = item.Id;
+                    Obj.transactionId = item.Id;
+                    Obj.recipient = item.Recipient;
+                    Obj.note = item.Note;
+                    Obj.CheckNo = PrintCheckList.Any(x => x.TransactionId == item.Id) ? PrintCheckList.FirstOrDefault(x => x.TransactionId == item.Id).CheckNo : 0;
+                    Obj.amount = item.Amount;
+                    Obj.tax = myObj.Credit + myObj.Debit;
+                    Obj.transactionDate = item.TransactionDate;
+                    Obj.documentType = PrintCheckList.Any(x => x.TransactionId == item.Id) ? PrintCheckList.FirstOrDefault(x => x.TransactionId == item.Id).Id.ToString() : "غير مدخل";
+                    Obj.transactionDateStr = sh.configDate(item.TransactionDate.Value);
+
+                    data.Add(Obj);
+                }
+
+                return data.OrderBy(x => x.transactionDate).ToList();
+            }
+            catch (Exception e)
+            {
+                // يمكن تسجيل الخطأ هنا إذا لزم الأمر
+                return data;
+            }
+        }
+
 
 
 
@@ -1174,10 +1235,13 @@ namespace Purchases.MyLogic
                     Id = g.Id,
                     recipient = g.Transaction.Recipient,
                     transactionDate = g.Transaction.TransactionDate,
-                    transactionDateStr = g.Transaction.TransactionDate.ToString(),
                 })
                 .ToList();
 
+            result.ForEach(r =>
+            {
+                r.transactionDateStr = r.transactionDate.HasValue ? sh.configDate(r.transactionDate.Value) : "";
+            }) ;
             return result;
         }
 

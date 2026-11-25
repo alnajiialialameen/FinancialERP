@@ -31,7 +31,7 @@ namespace Purchases.Controllers
 
         // طباعة بيانات الحركة لي بند محدد بين تاريخين  
         // دفتر الاستاذ لي بند معين بين تاريخين
-        
+
         [HttpGet]
         public ActionResult printLedgerByDates(int? bankId, int Id, DateTime? dateFrom, DateTime? dateTo)
         {
@@ -69,7 +69,7 @@ namespace Purchases.Controllers
             TreeClass tree = new TreeClass();
             // الارصدة المرحلة تكون في الاصول والخصوم فقط اما الايرادات وبعض المصروفات مافيها ارصد مرحلة
             var rootParentId = tree.getRootParentId(Id); // دالة بتجيب لي الحساب الرئيسي 
-            
+
             if (rootParentId != 3 && rootParentId != 4) // نستثني الايرادات والمصروفات 
             {
                 var openBalance = sc.GetOpenBalanceForSpecificAccTree(FinancialCyclYeare, FinancialCycleId, Id, bankId);
@@ -94,8 +94,8 @@ namespace Purchases.Controllers
             data = data.OrderBy(q => q.transactionDate).ToList();
             ViewBag.SumOfAmount = data.Sum(x => x.credit);
             ViewBag.SelectedDate = sh.configDate(DateTime.Today);
-            ViewBag.dateFrom = dateFrom?.ToShortDateString();
-            ViewBag.dateTo = dateTo?.ToShortDateString();
+            ViewBag.DateFrom = sh.configDate(dateFrom ?? DateTime.MinValue);
+            ViewBag.DateTo = sh.configDate(dateTo ?? DateTime.MinValue);
             //ViewBag.bankName = bankId.HasValue? db.AccountTrees.Find(bankId).AccName : "";
             ViewBag.bankName = bankId != null ? db.AccountTrees.Find(bankId).AccName : "";
 
@@ -185,8 +185,8 @@ namespace Purchases.Controllers
             //var data = reportObject.printAllData();
 
             ViewBag.SumOfAmount = data.Sum(x => x.credit);
-            ViewBag.dateFrom = dateFrom == null ? null : dateFrom.Value.Date.ToShortDateString();
-            ViewBag.dateTo = dateTo == null ? null : dateTo.Value.Date.ToShortDateString();
+            ViewBag.DateFrom = sh.configDate(dateFrom ?? DateTime.MinValue);
+            ViewBag.DateTo = sh.configDate(dateTo ?? DateTime.MinValue);
 
             BaseClass baseClass = new BaseClass();
             string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.credit).ToString(), 0);
@@ -258,8 +258,8 @@ namespace Purchases.Controllers
 
             ViewBag.sumOfTax = data.Sum(x => x.tax);
             ViewBag.BankName = bankId > 0 ? db.AccountTrees.Find(bankId).AccName : "";
-            ViewBag.dateFrom = DateFrom?.ToShortDateString();
-            ViewBag.dateTo = DateTo?.ToShortDateString();
+            ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+            ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
 
             BaseClass baseClass = new BaseClass();
             string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.tax).ToString(), 0);
@@ -281,21 +281,14 @@ namespace Purchases.Controllers
         {
             var userId = User.Identity.GetUserId();
 
-            //var currentUserYear = sh.GetUserCurrentFinancialCycleYear(userId);
-
-            //if(DateFrom.Value.Year.ToString() != currentUserYear || DateTo.Value.Year.ToString() != currentUserYear)
-            //{
-            //    return Json(new { Message = "العام المالي للمستخدم لا يتوافق مع العام المالي للتواريخ المطلوبة", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
-            //}
-
             List<TransactionVM> data = reportObject.GetTaxInDateRangeForSearch(DateFrom, DateTo, bankId, userId);
 
             if (data != null)
             {
                 ViewBag.sumOfTax = data.Sum(x => x.tax);
                 ViewBag.BankName = bankId > 0 ? db.AccountTrees.Find(bankId).AccName : "";
-                ViewBag.dateFrom = DateFrom?.ToShortDateString();
-                ViewBag.dateTo = DateTo?.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
 
                 BaseClass baseClass = new BaseClass();
                 string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.tax).ToString(), 0);
@@ -318,13 +311,6 @@ namespace Purchases.Controllers
         {
             var userId = User.Identity.GetUserId();
 
-            //var currentUserYear = sh.GetUserCurrentFinancialCycleYear(userId);
-
-            //if(DateFrom.Value.Year.ToString() != currentUserYear || DateTo.Value.Year.ToString() != currentUserYear)
-            //{
-            //    return Json(new { Message = "العام المالي للمستخدم لا يتوافق مع العام المالي للتواريخ المطلوبة", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
-            //}
-
             List<TransactionVM> data = reportObject.GetIncomeTaxInDateRangeForSearch(DateFrom, DateTo, bankId, userId);
 
             if (data != null)
@@ -334,8 +320,8 @@ namespace Purchases.Controllers
                 //ViewBag.dateFrom = DateFrom?.ToShortDateString();
                 //ViewBag.dateTo = DateTo?.ToShortDateString();
                 // عشان يستعمل التاريخ الميلادي
-                ViewBag.dateFrom = DateFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                ViewBag.dateTo = DateTo?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
 
                 BaseClass baseClass = new BaseClass();
                 string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.tax).ToString(), 0);
@@ -349,9 +335,42 @@ namespace Purchases.Controllers
             }
         }
 
+        [HttpGet]
+        public ActionResult printTaxForAllReport(DateTime? DateFrom, DateTime? DateTo, int? bankId, int? accTreeId, string type)
+        {
+            var userId = User.Identity.GetUserId();
 
+            List<TransactionVM> data = reportObject.GetTaxInDateRange(DateFrom, DateTo, accTreeId, bankId, userId);
 
+            if (data != null)
+            {
+                var accObj = db.AccountTrees.Find(accTreeId);
+                ViewBag.sumOfTax = data.Sum(x => x.tax);
+                ViewBag.BankName = bankId > 0 ? db.AccountTrees.Find(bankId).AccName : "";
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
+                ViewBag.AccName = accObj.AccName;
 
+                BaseClass baseClass = new BaseClass();
+                string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.tax).ToString(), 0);
+                ViewBag.txtSumOfBous = txtSumOfBous;
+
+                if (type == "normal")
+                {
+                    return View("printTaxReportInRange", data);
+                }
+                else
+                {
+                    return View("TaxAuthorityReport", data);
+                }
+                //return View("IncomeTaxAuthorityReport", data);
+                //return Json(data, JsonRequestBehavior.AllowGet);
+            }
+            else
+            {
+                return Json("لا توجد بيانات لعرضها", JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
 
@@ -533,11 +552,11 @@ namespace Purchases.Controllers
                     if (item.Debit > 0)
                     {
                         // أصل قيمة البند بعد استبعاد القيمة المضافة
-                        decimal baseItemAmount = objTrans.HasAddedTax == true?
+                        decimal baseItemAmount = objTrans.HasAddedTax == true ?
                                                                        item.Debit.Value / (1 + rate) : item.Debit.Value;
 
                         // توزيع ضريبة 1% على البنود
-                        itemTax = objTrans.HasTax == true && baseItemAmount > 0? baseItemAmount * 0.01m : 0;
+                        itemTax = objTrans.HasTax == true && baseItemAmount > 0 ? baseItemAmount * 0.01m : 0;
 
                         itemAmount = baseItemAmount;
                         itemTotalAmount = itemAmount - itemTax;
@@ -650,8 +669,12 @@ namespace Purchases.Controllers
             if (data != null)
             {
                 ViewBag.sumOfAmount = data.Sum(x => x.Amount);
-                ViewBag.DateFrom = DateFrom != null ? DateFrom.Value.ToShortDateString() : sh.configDate(new DateTime(DateTime.Now.Year, 1, 1));
-                ViewBag.DateTo = DateTo != null ? DateTo.Value.ToShortDateString() : sh.configDate(DateTime.Now);
+
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
+
+                //ViewBag.DateFrom = DateFrom != null ? DateFrom.Value.ToShortDateString() : sh.configDate(new DateTime(DateTime.Now.Year, 1, 1));
+                //ViewBag.DateTo = DateTo != null ? DateTo.Value.ToShortDateString() : sh.configDate(DateTime.Now);
 
                 BaseClass baseClass = new BaseClass();
                 string txtSumOfBous = baseClass.ChangeNumberToText(data.Sum(x => x.Amount).ToString() ?? "0", 0);
@@ -689,8 +712,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity.GetUserId();
             ViewBag.AccName = db.AccountTrees.Find(ParentId).AccName;
@@ -710,8 +733,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity?.GetUserId();
             ViewBag.AccName = db.AccountTrees.Find(ParentId).AccName;
@@ -731,8 +754,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity?.GetUserId();
             ViewBag.AccName = db.AccountTrees.Find(ParentId).AccName;
@@ -752,8 +775,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity?.GetUserId();
             ViewBag.AccName = db.AccountTrees.Find(ParentId).AccName;
@@ -796,8 +819,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity.GetUserId();
             ViewBag.AccName = db.AccountTrees.Find(ParentId).AccName;
@@ -1217,8 +1240,8 @@ namespace Purchases.Controllers
             SharedClass sc = new SharedClass();
             if (DateFrom != null && DateTo != null)
             {
-                ViewBag.DateFrom = DateFrom.Value.ToShortDateString();
-                ViewBag.DateTo = DateTo.Value.ToShortDateString();
+                ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+                ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
             }
             var userId = User.Identity.GetUserId();
             int CurrentFinancialCycleId = sc.GetUserCurrentFinancialCycleId(userId);
@@ -1363,9 +1386,6 @@ namespace Purchases.Controllers
             return View();
         }
 
-
-
-
         public ActionResult printBankBalance(int bankId, DateTime? DateFrom, DateTime? DateTo)
         {
             var userId = User.Identity.GetUserId();
@@ -1376,8 +1396,8 @@ namespace Purchases.Controllers
 
             var AccountName = db.AccountTrees.Find(bankId).AccName;
             ViewBag.AccountName = AccountName;
-            ViewBag.DateFrom = DateFrom?.ToShortDateString(); ;
-            ViewBag.DateTo = DateTo?.ToShortDateString(); ;
+            ViewBag.DateFrom = sh.configDate(DateFrom ?? DateTime.MinValue);
+            ViewBag.DateTo = sh.configDate(DateTo ?? DateTime.MinValue);
 
             //return Json(data, JsonRequestBehavior.AllowGet);
             return View(data);

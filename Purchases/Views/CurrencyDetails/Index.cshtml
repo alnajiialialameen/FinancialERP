@@ -32,10 +32,10 @@
                         <i class="bi bi-plus-lg"></i>
                         إضافة
                     </button>
+                </div>
 
-                    <div>
-                        <table id="tbx" class="table table-bordered table-hover"></table>
-                    </div>
+                <div>
+                    <table id="tbx" class="table table-bordered table-hover"></table>
                 </div>
             </div>
         </section>
@@ -262,9 +262,9 @@
                         {
                             "title": "سعر الصرف",
                             "data": "ExchangeRate",
-                            "render": function (data, type, row) {
-                                return formatNumber(data.toString());
-                            }
+                            //"render": function (data, type, row) {
+                            //    return formatNumber(data.toString());
+                            //}
                         },
                         {
                             "title": "<i class='fa fa-cog'></i>",
@@ -288,8 +288,8 @@
             loadData();
 
 
-            addExchangeRateObj = CustomAutoNumeric('#ExchangeRate');
-            editExchangeRateObj = CustomAutoNumeric('#edExchangeRate');
+            addExchangeRateObj = CustomAutoNumericWitDigits('#ExchangeRate', 4);
+            editExchangeRateObj = CustomAutoNumericWitDigits('#edExchangeRate', 4);
 
 
             select2list("#CurrencyTypeId", "/Shared/getCurrency", "العملة", "#add-modal");

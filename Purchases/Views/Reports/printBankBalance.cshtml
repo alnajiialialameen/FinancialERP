@@ -85,17 +85,17 @@
                                     <td style="text-align:right;">@item.note</td>
                                     <td class="numberFormat text-center">@item.debit</td>
                                     <td class="numberFormat text-center">@item.credit</td>
-                                    <td class="numberFormat text-center">@item.transactionDateStr</td>
+                                    <td class="text-center">@item.transactionDateStr</td>
                                     <td class="numberFormat text-center">@item.recipient</td>
                                 </tr>
                         counter = counter + 1;
                     }
                 }
-                <tr class="text-center" style="background-color:#d3caca">
-                    <td colspan="2" class="numberFormat text-center"> @Model.Sum(q => q.credit) </td>
-                    <td colspan="2" class="numberFormat text-center"> @Model.Sum(q => q.debit) </td>
-                    <td colspan="3" class="text-center"> : المجموع </td>
-                </tr>
+            <tr class="text-center" style="background-color:#d3caca">
+                <td colspan="2" class="text-center">  المجموع : </td>
+                <td colspan="2" class="numberFormat text-center"> @Model.Sum(q => q.debit) </td>
+                <td colspan="2" class="numberFormat text-center"> @Model.Sum(q => q.credit) </td>
+            </tr>
             </tbody>
         </table>
 

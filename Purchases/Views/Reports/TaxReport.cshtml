@@ -11,7 +11,7 @@
 
     <section class="d-flex flex-row justify-content-between align-items-center my-3">
         <h3>
-            ضريبة ال 1%
+           تقارير الضرائب
         </h3>
 
         <ol class="breadcrumb">
@@ -22,18 +22,17 @@
                 </a>
             </li>
             <li class="breadcrumb-item active">
-                ضريبة ال 1%
+                تقارير الضرائب
             </li>
         </ol>
     </section>
-
 
     <!-- Main Content -->
     <section class="content">
         <div class="container-fluid">
 
             <div class="row">
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-3 col-md-6">
                     <div class="mb-3">
                         <label for="DateFrom" class="form-label">
                             من تاريخ
@@ -53,7 +52,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-3 col-md-6">
                     <div class="mb-3">
                         <label for="DateTo" class="form-label">
                             إلى تاريخ
@@ -73,7 +72,26 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-3 col-md-6">
+                    <div class="mb-3">
+                        <label for="bankId" class="form-label">
+                            اختار نوع الضريبة
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-university"></i>
+                            </span>
+                            <select class="form-select taxId"
+                                    name="taxId"
+                                    id="taxId"
+                                    style="width:100%">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
                     <div class="mb-3">
                         <label for="bankId" class="form-label">
                             اختار البنك
@@ -125,14 +143,14 @@
                     </button>
                 </div>
 
-                <div class="col-lg-3 col-md-6">
+                @*<div class="col-lg-3 col-md-6">
                     <button type="button"
                             onclick="PrintDataIncomeAuth()"
                             class="btn btn-info btn-sm w-100">
                         <i class="fa fa-print"></i>
                         (ضريبة الدخل) طباعة تقرير ديوان الضرائب
                     </button>
-                </div>
+                </div>*@
 
             </div>
 
@@ -167,14 +185,16 @@
              $('#DateTo').val(dateValue);
 
             select2list("#bankId", "/Shared/getAllBanks", "اسم الحساب");
+            select2list("#taxId", "/Shared/GetAllTaxIds", "نوع الضريبة");
         });
 
         function PrintData() {
             var DateFrom = $('#DateFrom').val();
             var DateTo = $('#DateTo').val();
             var bankId = $('#bankId').val();
+            var accTreeId = $('#taxId').val();
 
-            var url = "/Reports/printTaxReportInRange?dateFrom=" + DateFrom + "&dateTo=" + DateTo + "&bankId=" + bankId;
+            var url = "/Reports/printTaxForAllReport?dateFrom=" + DateFrom + "&dateTo=" + DateTo + "&accTreeId=" + accTreeId + "&bankId=" + bankId + "&type=normal";
             window.open(url, '_blank').focus();
         }
 
@@ -237,10 +257,12 @@
             var DateFrom = $('#DateFrom').val();
             var DateTo = $('#DateTo').val();
             var bankId = $('#bankId').val();
+            var accTreeId = $('#taxId').val();
 
-            var url = "/Reports/printTaxAuthorityReport?dateFrom=" + DateFrom + "&dateTo=" + DateTo + "&bankId=" + bankId;;
+            var url = "/Reports/printTaxForAllReport?dateFrom=" + DateFrom + "&dateTo=" + DateTo + "&accTreeId=" + accTreeId + "&bankId=" + bankId + "&type=Auth";
             window.open(url, '_blank').focus();
         }
+
         function PrintDataIncomeAuth() {
             var DateFrom = $('#DateFrom').val();
             var DateTo = $('#DateTo').val();
@@ -249,40 +271,6 @@
             var url = "/Reports/printIncomeTaxAuthorityReport?dateFrom=" + DateFrom + "&dateTo=" + DateTo + "&bankId=" + bankId;;
             window.open(url, '_blank').focus();
         }
-        //$('#tbx').on('click', '.btnDetails', function () {
-        //    var currentRow = $(this).closest("tr");
-        //    var data = $('#tbx').DataTable().row(currentRow).data();
-        //    var TransactionId = data['id'];
-        //    var TransactionDate = data['transDate'];
-        //    var Note = data['note'];
 
-        //    $('.tarnsDate').text(TransactionDate);
-        //    $('.tarnsStatement').text(Note);
-
-        //    $.get('/Transactions/getDetailData', { "Id": TransactionId }, function (response) {
-        //        $('.detailsTBody').empty();
-        //        var sumOfDebit = 0;
-        //        var sumOfCredit = 0;
-        //        $.each(response, function (key, value) {
-        //            var rows = "<tr id='row' style='font-size: 16px;text-align:center;'>"
-        //                + "<td class='id'>" + value.id + "</td>"
-        //                + "<td class='accName'>" + value.accName + "</td>"
-        //                + "<td class='accName'>" + formatNumber(value.debit.toString()) + "</td>"
-        //                + "<td class='credit'>" + formatNumber(value.credit.toString()) + "</td>"
-        //                + "</tr>";
-        //            $('.detailsTBody').append(rows);
-
-        //            sumOfCredit = sumOfCredit + value.credit;
-        //            sumOfDebit = sumOfDebit + value.debit;
-
-        //        });
-        //        var balance = sumOfDebit - sumOfCredit;
-
-        //        $('#tdDebitAmount').text(formatNumber(sumOfDebit.toString()));
-        //        $('#tdCreditAmount').text(formatNumber(sumOfCredit.toString()));
-        //        $('#tdBalance').text(formatNumber(balance.toString()));
-
-        //    });
-        //});
     </script>
 }

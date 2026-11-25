@@ -1,14 +1,10 @@
-﻿using Microsoft.Ajax.Utilities;
-using Purchases.Functions;
-using Purchases.Models;
+﻿using Purchases.Models;
 using Purchases.Models.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.Mvc;
+using System.Web.UI.WebControls;
 
 namespace Purchases.MyLogic
 {
@@ -16,7 +12,8 @@ namespace Purchases.MyLogic
     // مفترض كلها تكون في كونترولر واحدة ح نسميها بي نفس الاسم ونخلي كل الشاشات تنادي من ال كونترولر ده 
     public class SharedClass
     {
-        private Entities db = new Entities();
+        Entities db = new Entities();
+        PrintCheckObj obj = new PrintCheckObj();
 
         // تحميل البيانات في شاشة سندات الصرف
         public List<TransactionVM> LoadData(string userId)
@@ -82,7 +79,7 @@ namespace Purchases.MyLogic
             var accTreeClass = new TreeClass();
 
             var AccountTreeIdsInCurrentBalance = db.Balances.Where(b => b.FinanceCycleId == finanacialCycleId).Select(a => a.AccountTreeId ?? 0).ToList();
-   
+
             // تم التعديل ليعرض IsActive فقط
             var data = db.AccountTrees.Where(x => db.AccountSubs.Any(s => s.AccTreeId == x.Id) && x.IsActive == true)
                         .Select(p => new DDListObj() { id = p.Id, text = p.AccName }).Where(f => f.text.Contains(q)).ToList();
@@ -230,7 +227,27 @@ namespace Purchases.MyLogic
                 return false;
             }
         }
+        public int GetBankAccountCurrencyTypeId(int AccTreeId)
+        {
+            try
+            {
+                // var dataList = db.TransactionDetails.Where(x => x.TransactionId == TransactionId).ToList();
+                var account = db.AccountTrees.FirstOrDefault(x => x.AccParent == 7 &&
+                                    x.AccountSubs.Any(s => s.AccTreeId == AccTreeId));
+                if (account != null)
+                {
+                    var subAccId = db.AccountSubs.FirstOrDefault(x => x.AccTreeId == account.Id).Id;
+                    var obj = db.BankAccounts.FirstOrDefault(x => x.AccountSubId == subAccId);
+                    return Convert.ToInt32(obj.CurrencyTypeId);
+                }
 
+                return 0;
+            }
+            catch (Exception e)
+            {
+                return -1;
+            }
+        }
         // اختبار هل الحركة دي فيها حساب بنكي ام لا
         public int IsItBankAccount(int TransactionId, decimal? CreditVal = 0)
         {
@@ -362,7 +379,7 @@ namespace Purchases.MyLogic
                             //.AsNoTracking()
                             .Where(x => x.UserId == userId)
                             .Select(x => x.FinancialCycleId)
-                            .FirstOrDefault()??0;
+                            .FirstOrDefault() ?? 0;
 
                 return FinancialCycleId;
             }
@@ -461,6 +478,8 @@ namespace Purchases.MyLogic
         public int Create(List<TransactionVM> modal, string userid)
         {
             db.Database.CommandTimeout = 220;
+            var firstObj = modal.FirstOrDefault();
+
             using (var scope = db.Database.BeginTransaction())
             {
                 try
@@ -515,9 +534,8 @@ namespace Purchases.MyLogic
                     t.Note = modal[0].note;
                     t.DocumentTypeId = modal[0].documentTypeId;
                     t.Amount = modal.Sum(x => x.debit);
-                    // t.Amount = amount;
                     t.Recipient = modal[0].recipient;
-                    t.ExchangeRate = this.GetCurrentMonthExchangeRate((DateTime)t.TransactionDate, t.CurrencyId);
+                    t.ExchangeRate = modal[0].exchangeRate;
                     t.FinancialCycleId = FinancialCycleId;
                     t.CreatedBy = userid;
                     t.CreatedDate = now;
@@ -561,6 +579,22 @@ namespace Purchases.MyLogic
                     db.TransactionDetails.AddRange(tdList);
                     db.SaveChanges();
 
+
+                    if (modal.Any(q => q.CheckNo != null && q.CheckNo > 0))
+                    {
+                        // add to checks table to update last used check no
+                        var dueDate = this.configDate(t.TransactionDate);
+                        var checkType = firstObj.documentTypeId == 2? 2 : 1; // 2 for Incoming Checks, 1 for Outgoing Checks
+                        int res = obj.SaveData(db, t.Id, dueDate, t.Id, bankAmount.ToString(), bankAmount.ToString(), firstObj.CheckNo.ToString(), firstObj.recipient, checkType, userid);
+                        //if (res > 0)
+                        //{
+                        //    return View();
+                        //}
+                        //else
+                        //{
+                        //    return Json(new { Message = "حدث خطأ أثناء عملية الإضافة(Exception)", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
+                        //}
+                    }
 
                     // اضافة مستلم الي جدول المستلمين ان وجد
                     //if(modal.Any(x => x.recipientId > 0))
@@ -789,14 +823,15 @@ namespace Purchases.MyLogic
             if (userRoles.Contains("المدير المالي بالمطار"))
             {
                 query = query.Where(x => x.companyInfoId == companyInfoId).ToList();
-            } else if (userRoles.Contains("موظف بالادارة المالية"))
+            }
+            else if (userRoles.Contains("موظف بالادارة المالية"))
             {
                 query = null;
             }
 
             return query;
         }
-    
+
         public List<BalanceVM> GetOverloadBalanceItems(string userId)
         {
             var accTreeClass = new TreeClass();
@@ -805,11 +840,11 @@ namespace Purchases.MyLogic
 
             var data = db.Balances
                             .Where(q => q.FinanceCycleId == FinancialCycleId && q.ActualExchange >= q.Credint)
-                            .Select(q=> new BalanceVM
+                            .Select(q => new BalanceVM
                             {
                                 Id = q.Id,
                                 accTreeName = q.AccountTree.AccName,
-                                accTreeId = q.AccountTreeId??0,
+                                accTreeId = q.AccountTreeId ?? 0,
                                 balanceId = q.Id,
                                 actualExchange = q.ActualExchange,
                                 credint = q.Credint,
@@ -850,5 +885,18 @@ namespace Purchases.MyLogic
 
             return items;
         }
+
+        public List<DDListObj> GetAllTaxIds(string q)
+        {
+            var data = db.AccountTrees
+                        .Where(a => a.AccParent == 227)
+                        .Select(p => new DDListObj() { id = p.Id, text = p.AccName })
+                        .Where(f => f.text.Contains(q))
+                        .ToList();
+
+            return data;
+        }
+
+
     }
 }

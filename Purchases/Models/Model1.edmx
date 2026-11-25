@@ -716,6 +716,7 @@
           </Key>
           <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="CurrencyTypeId" Type="int" Nullable="false" />
+          <Property Name="DateOfExchangeRate" Type="date" />
           <Property Name="Month" Type="int" Nullable="false" />
           <Property Name="Year" Type="int" Nullable="false" />
           <Property Name="ExchangeRate" Type="decimal" Precision="18" Scale="4" Nullable="false" />
@@ -4797,6 +4798,7 @@
           <NavigationProperty Name="AspNetUser" Relationship="FinancialERP1Model.FK_CurrencyDetail_AspNetUsers" FromRole="CurrencyDetail" ToRole="AspNetUser" />
           <NavigationProperty Name="AspNetUser1" Relationship="FinancialERP1Model.FK_CurrencyDetail_AspNetUsers1" FromRole="CurrencyDetail" ToRole="AspNetUser" />
           <NavigationProperty Name="AspNetUser2" Relationship="FinancialERP1Model.FK_CurrencyDetail_CurrencyDetail" FromRole="CurrencyDetail" ToRole="AspNetUser" />
+          <Property Name="DateOfExchangeRate" Type="DateTime" Precision="0" />
         </EntityType>
         <EntityType Name="CurrencyType">
           <Key>
@@ -8951,6 +8953,7 @@
           <EntitySetMapping Name="CurrencyDetails">
             <EntityTypeMapping TypeName="FinancialERP1Model.CurrencyDetail">
               <MappingFragment StoreEntitySet="CurrencyDetail">
+                <ScalarProperty Name="DateOfExchangeRate" ColumnName="DateOfExchangeRate" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="CurrencyTypeId" ColumnName="CurrencyTypeId" />
                 <ScalarProperty Name="Month" ColumnName="Month" />

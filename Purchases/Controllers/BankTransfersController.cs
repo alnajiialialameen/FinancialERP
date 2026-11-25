@@ -1,13 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using System.Web.Mvc;
 using Purchases.Models;
-using Purchases.Models.ViewModal;
 using Purchases.Models.ViewModel;
 using System.Data.Entity;
 using Microsoft.AspNet.Identity;
+using Purchases.MyLogic;
 
 namespace Purchases.Controllers
 
@@ -15,6 +13,8 @@ namespace Purchases.Controllers
     public class BankTransfersController : Controller
     {
         Entities db = new Entities();
+        private SharedClass sh = new SharedClass();
+
         // GET: BankTransfers
         public ActionResult Index()
         {
@@ -29,7 +29,12 @@ namespace Purchases.Controllers
 
         public ActionResult LoadData()
         {
-            var data = db.Transactions.Where(x => x.IsPosted != true && x.DocumentTypeId == 5 && !x.Note.Contains("تبديل عمله")).OrderByDescending(x=> x.TransactionDate).Select(p => new
+            var userId = User.Identity.GetUserId();
+            var financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+
+            var data = db.Transactions.Where(x => x.IsPosted != true && x.DocumentTypeId == 5 &&
+            x.FinancialCycleId == financialCycleId &&
+            !x.Note.Contains("تبديل عمله")).OrderByDescending(x => x.TransactionDate).Select(p => new
             {
                 Id = p.Id,
                 FromAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).AccountTree.AccName,
@@ -37,7 +42,7 @@ namespace Purchases.Controllers
                 Amount = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).Debit,
                 TransactionDate = p.TransactionDate,
                 Date = p.TransactionDate.Value.Year + "/" + p.TransactionDate.Value.Month + "/" + p.TransactionDate.Value.Day,
-                Note = p.Note??"لا يوجد"
+                Note = p.Note ?? "لا يوجد"
             }).ToList();
 
             return Json(data, JsonRequestBehavior.AllowGet);
@@ -45,15 +50,22 @@ namespace Purchases.Controllers
 
         public ActionResult LoadDataCurrencyChange()
         {
-            var data = db.Transactions.Where(x => x.IsPosted != true && x.DocumentTypeId == 5 && x.Note.Contains("تبديل عمله")).OrderByDescending(x => x.TransactionDate).Select(p => new
+            var userId = User.Identity.GetUserId();
+            var financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+
+            var data = db.Transactions.Where(x => x.IsPosted != true && x.DocumentTypeId == 5 &&
+            x.FinancialCycleId == financialCycleId &&
+            x.Note.Contains("تبديل عمله")).OrderByDescending(x => x.TransactionDate).Select(p => new
             {
                 transactionId = p.Id,
                 Id = p.Id,
-                FromAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Credit > 0).AccountTree.AccName,
-                ToAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).AccountTree.AccName,
-                Amount = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).Debit * p.ExchangeRate,
+                FromAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Credit > 0).AccTreeId,
+                FromAccTreeName = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Credit > 0).AccountTree.AccName,
+                ToAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).AccTreeId,
+                ToAccTreeName = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).AccountTree.AccName,
+                Amount = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).Debit,
                 TransactionDate = p.TransactionDate,
-                ExchangeRate = p.ExchangeRate??0,
+                ExchangeRate = p.ExchangeRate ?? 0,
                 Date = p.TransactionDate.Value.Year + "/" + p.TransactionDate.Value.Month + "/" + p.TransactionDate.Value.Day,
                 Note = p.Note ?? "لا يوجد"
             }).ToList();
@@ -63,22 +75,26 @@ namespace Purchases.Controllers
 
         public ActionResult Create(BankTransferVM data)
         {
-            if(data.FromAccTreeId != data.ToAccTreeId)
+            if (data.FromAccTreeId != data.ToAccTreeId)
             {
                 var userid = User.Identity.GetUserId();
+                var companyInfoId = sh.GetUserCurrentCompanyInfoId(userid);
+                var financialCycleId = sh.GetUserCurrentFinancialCycleId(userid);
 
                 if (ModelState.IsValid)
                 {
                     int currencyFrom = (int)db.BankAccounts.FirstOrDefault(d => d.AccountSub.AccTreeId == data.FromAccTreeId).CurrencyTypeId;
                     int currencyTo = (int)db.BankAccounts.FirstOrDefault(d => d.AccountSub.AccTreeId == data.ToAccTreeId).CurrencyTypeId;
 
-                    if(currencyFrom == currencyTo)
+                    if (currencyFrom == currencyTo)
                     {
                         Transaction t = new Transaction();
                         t.Amount = data.Amount;
                         t.CurrencyId = currencyFrom;
                         t.DocumentTypeId = 5;
                         t.TransactionDate = data.TransactionDate;
+                        t.FinancialCycleId = financialCycleId;
+                        t.CompanyInfoId = companyInfoId;
                         t.CreatedDate = DateTime.Now;
                         t.Note = data.Note;
                         t.CreatedBy = userid;
@@ -86,10 +102,10 @@ namespace Purchases.Controllers
 
                         db.Transactions.Add(t);
                         db.SaveChanges();
-                        
+
                         TransactionDetail tdDebit = new TransactionDetail();
                         TransactionDetail tdCredit = new TransactionDetail();
-                        
+
                         tdDebit.AccTreeId = data.FromAccTreeId;
                         tdDebit.Debit = data.Amount;
                         tdDebit.Credit = 0;
@@ -98,7 +114,7 @@ namespace Purchases.Controllers
                         tdDebit.CreatedBy = userid;
                         tdDebit.CreationDate = DateTime.Now;
                         db.TransactionDetails.Add(tdDebit);
-                        
+
                         tdCredit.AccTreeId = data.ToAccTreeId;
                         tdCredit.Credit = data.Amount;
                         tdCredit.Debit = 0;
@@ -122,12 +138,14 @@ namespace Purchases.Controllers
 
             return Json(new { Message = " عذرا حدث خطأ اثناء عملية الاضافة ", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
         }
-        
+
         public ActionResult Update(BankTransferVM data)
         {
             if (data.FromAccTreeId != data.ToAccTreeId)
             {
                 var userid = User.Identity.GetUserId();
+                var companyInfoId = sh.GetUserCurrentCompanyInfoId(userid);
+                var financialCycleId = sh.GetUserCurrentFinancialCycleId(userid);
 
                 if (ModelState.IsValid)
                 {
@@ -140,6 +158,8 @@ namespace Purchases.Controllers
                         t.Amount = data.Amount;
                         t.CurrencyId = currencyFrom;
                         t.DocumentTypeId = 5;
+                        t.FinancialCycleId = financialCycleId;
+                        t.CompanyInfoId = companyInfoId;
                         t.TransactionDate = data.TransactionDate;
                         t.CreatedDate = DateTime.Now;
                         t.UpdatedBy = userid;
@@ -155,7 +175,7 @@ namespace Purchases.Controllers
 
                             TransactionDetail tdDebit = new TransactionDetail();
                             TransactionDetail tdCredit = new TransactionDetail();
-                            
+
                             tdDebit.AccTreeId = data.FromAccTreeId;
                             tdDebit.Debit = data.Amount;
                             tdDebit.Credit = 0;
@@ -190,12 +210,13 @@ namespace Purchases.Controllers
             return Json(new { Message = " عذرا حدث خطأ اثناء عملية التعديل ", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
         }
 
-
         public ActionResult CreateCurrencyChange(BankTransferVM data)
         {
             if (data.FromAccTreeId != data.ToAccTreeId)
             {
                 var userid = User.Identity.GetUserId();
+                var companyInfoId = sh.GetUserCurrentCompanyInfoId(userid);
+                var financialCycleId = sh.GetUserCurrentFinancialCycleId(userid);
 
                 if (ModelState.IsValid)
                 {
@@ -211,6 +232,8 @@ namespace Purchases.Controllers
                         t.DocumentTypeId = 5;
                         t.ExchangeRate = data.ExchangeRate;
                         t.TransactionDate = data.TransactionDate;
+                        t.CompanyInfoId = companyInfoId;
+                        t.FinancialCycleId = financialCycleId;
                         t.CreatedDate = DateTime.Now;
                         t.Note = data.Note + " - تبديل عمله";
                         t.CreatedBy = userid;
@@ -261,6 +284,8 @@ namespace Purchases.Controllers
             if (data.FromAccTreeId != data.ToAccTreeId)
             {
                 var userid = User.Identity.GetUserId();
+                var companyInfoId = sh.GetUserCurrentCompanyInfoId(userid);
+                var financialCycleId = sh.GetUserCurrentFinancialCycleId(userid);
 
                 if (ModelState.IsValid)
                 {
@@ -276,7 +301,9 @@ namespace Purchases.Controllers
                         t.DocumentTypeId = 5;
                         t.ExchangeRate = data.ExchangeRate;
                         t.TransactionDate = data.TransactionDate;
-                        t.Note = data.Note + " - تبديل عمله";
+                        t.FinancialCycleId = financialCycleId;
+                        t.CompanyInfoId = companyInfoId;
+                        t.Note = data.Note;
                         t.CreatedDate = DateTime.Now;
                         t.UpdatedBy = userid;
                         t.UpdatingDate = DateTime.Now;
@@ -295,7 +322,7 @@ namespace Purchases.Controllers
                             tdDebit.Debit = data.Amount;
                             tdDebit.Credit = 0;
                             tdDebit.TransactionId = t.Id;
-                            tdDebit.Note = data.Note + " - تبديل عمله";
+                            tdDebit.Note = data.Note;
                             tdDebit.CreatedBy = userid;
                             tdDebit.CreationDate = DateTime.Now;
                             db.TransactionDetails.Add(tdDebit);
@@ -304,7 +331,7 @@ namespace Purchases.Controllers
                             tdCredit.Credit = data.Amount;
                             tdCredit.Debit = 0;
                             tdCredit.TransactionId = t.Id;
-                            tdCredit.Note = data.Note + " - تبديل عمله";
+                            tdCredit.Note = data.Note;
                             tdCredit.CreatedBy = userid;
                             tdCredit.CreationDate = DateTime.Now;
                             db.TransactionDetails.Add(tdCredit);
@@ -325,22 +352,21 @@ namespace Purchases.Controllers
             return Json(new { Message = " عذرا حدث خطأ اثناء عملية التعديل ", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
         }
 
-
         //populat List 
-        public ActionResult GetAccTreeId (string q)
+        public ActionResult GetAccTreeId(string q)
         {
             var data = db.BankAccounts.Select(p => new
             {
                 id = p.AccountSub.AccTreeId,
                 text = p.AccountSub.AccountTree.AccName
-            }).Where(d=>d.text.Contains(q));
+            }).Where(d => d.text.Contains(q));
             return Json(data, JsonRequestBehavior.AllowGet);
         }
 
         //print Transfer to another account 
         public ActionResult PrintData(int Id)
         {
-            var data = db.Transactions.Where(x=>x.Id == Id).Select(p => new
+            var data = db.Transactions.Where(x => x.Id == Id).Select(p => new
             {
                 Id = p.Id,
                 FromAccTree = db.TransactionDetails.FirstOrDefault(f => f.TransactionId == p.Id & f.Debit > 0).AccountTree.AccName,

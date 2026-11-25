@@ -690,7 +690,7 @@
                         <li>
                             <a href="@Url.Action("TaxReport", "Reports")">
                                 <i class="fas fa-file-invoice-dollar"></i>
-                                ضريبة الـ 1%
+                               تقارير الضرائب
                             </a>
                         </li>
                         <li>
@@ -979,6 +979,15 @@
                 digitGroupSeparator: ',', // الفاصلة بين الآلاف
                 decimalCharacter: '.',    // النقطة كعلامة عشرية
                 decimalPlaces: 2         // عدد المنازل العشرية
+                //defaultValue: "0.00"      // القيمة الافتراضية
+            });
+        }
+
+        function CustomAutoNumericWitDigits(inputId, digits) {
+            return new AutoNumeric(inputId, {
+                digitGroupSeparator: ',', // الفاصلة بين الآلاف
+                decimalCharacter: '.',    // النقطة كعلامة عشرية
+                decimalPlaces: digits         // عدد المنازل العشرية
                 //defaultValue: "0.00"      // القيمة الافتراضية
             });
         }

@@ -321,6 +321,23 @@
 
                                 </div>
 
+                                @{
+                                    if (ViewBag.Year == "2021" || ViewBag.Year == "2022")
+                                    {
+                                        <div class="col-lg-6 mb-3">
+
+                                            <label for="checkNo" class="form-label">
+                                                رقم الشيك
+                                            </label>
+
+                                            <input class="form-control  checkNo"
+                                                    name="checkNo"
+                                                    id="checkNo"
+                                                    style="width:100%"/>
+
+                                        </div>
+                                        }
+                                    }
                                 <!-- البيان -->
                                 <div class="col-lg-12 mb-3">
 
@@ -1305,6 +1322,7 @@
             var statement = $('#statement').val();
             var currencyId = $('#addCurrencyType').val();
             var recipientId = $('#recipient').val();
+            var checkNo = $('#checkNo').val();
             var recipient = $('#recipient option:selected').text();
 
             if (recipient.includes(" - ")) {
@@ -1325,9 +1343,11 @@
                     "note": statement,
                     "transactionDate": transactionDate,
                     "currencyId": currencyId,
-                    "recipientId": recipientId
+                    "recipientId": recipientId,
+                    "checkNo": checkNo
                 }));
 
+                console.log("Final rptList:", rptList);
                 $.ajax({
                     url: "/Shared/Create",
                     type: "POST",
@@ -1394,11 +1414,12 @@
             var transactionId = $('#TransactionId').text();
             var statement = $('#Note').val();
             var currencyId = $('#addCurrencyType').val();
+            var checkNo = $('#checkNo').val();
             var transactionDate = moment($('#transactionDate').val(), "DD/MM/YYYY").format("MM/DD/yyyy");
 
             if (statement != null & transactionDate != null) {
                 //هنا اضفنا حقل البيان والتاريخ لي مصفوفة موجودة مسبقا بها بيانات
-                rptList = rptList.map(v => Object.assign(v, { "transactionId": transactionId, "note": statement, "transactionDate": transactionDate, "currencyId": currencyId }));
+                rptList = rptList.map(v => Object.assign(v, { "checkNo": checkNo, "transactionId": transactionId, "note": statement, "transactionDate": transactionDate, "currencyId": currencyId }));
 
                 $.ajax({
                     //url: "/Transactions/Update",
