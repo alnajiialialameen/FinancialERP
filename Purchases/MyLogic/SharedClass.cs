@@ -580,7 +580,7 @@ namespace Purchases.MyLogic
                     db.SaveChanges();
 
 
-                    if (modal.Any(q => q.CheckNo != null && q.CheckNo > 0))
+                    if (IsTransactionHasBankAccount(t.Id) > 0  && modal.Any(q => q.CheckNo != null && q.CheckNo > 0))
                     {
                         // add to checks table to update last used check no
                         var dueDate = this.configDate(t.TransactionDate);

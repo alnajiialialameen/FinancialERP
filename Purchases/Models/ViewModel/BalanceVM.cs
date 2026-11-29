@@ -7,12 +7,14 @@ namespace Purchases.Models.ViewModel
     {
         public int Id { get; set; }
         public int accTreeId { get; set; }
+        public int documentTypeId { get; set; }
         public int? rootParentId { get; set; }
         public int transactionId { get; set; }
         public string accTreeName { get; set; }
         public Nullable<int> balanceId { get; set; }
         public Nullable<int> currencyId { get; set; }
         public string accTreeCode { get; set; }
+        public Nullable<decimal> exchangeRate { get; set; }
         public Nullable<decimal> actualExchange { get; set; }
         public Nullable<decimal> credint { get; set; }
         public Nullable<decimal> credintPercent { get; set; }

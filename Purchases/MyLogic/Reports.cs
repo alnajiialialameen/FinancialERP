@@ -23,7 +23,7 @@ namespace Purchases.MyLogic
             List<TransactionVM> data = new List<TransactionVM>();
             try
             {
-                var transactionsList = db.TransactionDetails.Where(x=> x.Transaction.FinancialCycleId == financialCycleId).ToList();
+                var transactionsList = db.TransactionDetails.Where(x => x.Transaction.FinancialCycleId == financialCycleId).ToList();
 
                 foreach (var item in transactionsList)
                 {
@@ -41,7 +41,8 @@ namespace Purchases.MyLogic
                 }
 
                 return data.OrderBy(x => x.transactionDate).ThenBy(x => x.debit).ToList();
-            }catch(Exception e)
+            }
+            catch (Exception e)
             {
                 return data;
             }
@@ -53,7 +54,7 @@ namespace Purchases.MyLogic
             try
             {
                 var dList = db.TransactionDetails
-                    .Where(x => x.Transaction.FinancialCycleId == financialCycleId 
+                    .Where(x => x.Transaction.FinancialCycleId == financialCycleId
                     && x.AccTreeId == AccTreeId).Select(x => x.TransactionId).ToList();
 
                 foreach (var item1 in dList)
@@ -151,7 +152,7 @@ namespace Purchases.MyLogic
             try
             {
                 var dList = db.TransactionDetails.Where(x => x.AccTreeId == AccTreeId).Select(x => x.TransactionId).ToList();
-                
+
                 foreach (var item in db.TransactionDetails.Where(x => dList.Contains(x.TransactionId)))
                 {
                     if (item.AccTreeId == AccTreeId & item.Debit > 0) //cridet
@@ -290,7 +291,7 @@ namespace Purchases.MyLogic
                 List<int> dList = new List<int>();
                 if (dateFrom != null & dateTo != null)
                 {
-                    dList = db.Transactions.Where(x => x.FinancialCycleId == financialCycleId && 
+                    dList = db.Transactions.Where(x => x.FinancialCycleId == financialCycleId &&
                     DbFunctions.TruncateTime(x.TransactionDate) >= DbFunctions.TruncateTime(dateFrom) & DbFunctions.TruncateTime(x.TransactionDate) <= DbFunctions.TruncateTime(dateTo)).Select(x => x.Id).ToList();
                 }
                 else
@@ -384,7 +385,7 @@ namespace Purchases.MyLogic
                     accTreeName = t.AccName,
                     transactionDate = t.TransactionDate,
                     transactionDateStr = sh.configDate(t.TransactionDate),
-                    credit = t.CurrencyId == 1? t.Detail.Credit : t.Detail.Credit * t.ExchangeRate,
+                    credit = t.CurrencyId == 1 ? t.Detail.Credit : t.Detail.Credit * t.ExchangeRate,
                     debit = t.Detail.Debit == 1 ? t.Detail.Debit : t.Detail.Debit * t.ExchangeRate
                 }).ToList();
             }
@@ -396,7 +397,7 @@ namespace Purchases.MyLogic
 
             return result;
         }
-        
+
         // دي دالة دفتر الاستاذ الجديدة وشغالة تمام - فيها التواريخ واسم البنك (اسم البنك عشان نفصل مصروفات بورتسودان من الرئاسة) واسم البند
         public List<BalanceVM> GetLedgerForAccountAndBankForParents(int accountId, int? bankId, DateTime? dateFrom, DateTime? dateTo, string userId)
         {
@@ -415,7 +416,7 @@ namespace Purchases.MyLogic
                     var AllKeysAfterFliter = db.AccountSubs.Where(x => AllKeys.Contains(x.AccTreeId ?? 0))
                                                                                          .Select(s => s.AccTreeId).ToList();
 
-                    var isOk = AllKeysAfterFliter.Count() > 0? true : false;
+                    var isOk = AllKeysAfterFliter.Count() > 0 ? true : false;
                     //// old code
                     IQueryable<Transaction> query;
 
@@ -423,7 +424,7 @@ namespace Purchases.MyLogic
                     {
                         query = db.Transactions
                             .Where(t =>
-                                t.FinancialCycleId == financialCycleId && 
+                                t.FinancialCycleId == financialCycleId &&
                                 t.TransactionDetails.Any(td => AllKeysAfterFliter.Contains(td.AccTreeId)));
                     }
                     else
@@ -473,7 +474,7 @@ namespace Purchases.MyLogic
                                 transactionDateStr = "",
                                 accTreeId = td.AccTreeId,
                                 parentId = td.AccountTree != null ? td.AccountTree.AccParent : (int?)null,
-                                credit = t.CurrencyId == 1? td.Credit : td.Credit * t.ExchangeRate,
+                                credit = t.CurrencyId == 1 ? td.Credit : td.Credit * t.ExchangeRate,
                                 debit = t.CurrencyId == 1 ? td.Debit : td.Debit * t.ExchangeRate,
                             })
                         .OrderBy(x => x.transactionDate)
@@ -592,7 +593,7 @@ namespace Purchases.MyLogic
                 return data;
             }
         }
-       
+
         // طباعة بيانات الحركة بين تاريخين 
         public List<TransactionVM> printDataByDatesForBank(int? bankId, DateTime? dateFrom, DateTime? dateTo, string userId)
         {
@@ -617,7 +618,8 @@ namespace Purchases.MyLogic
                     transactionsList = db.Transactions.Where(x => x.DocumentTypeId != 5).ToList();
                 }
 
-                if (bankId != null) {
+                if (bankId != null)
+                {
                     transactionsList = transactionsList.Where(q => q.TransactionDetails.Any(x => x.AccTreeId == bankId)).ToList();
                 }
 
@@ -652,7 +654,7 @@ namespace Purchases.MyLogic
 
                     data.Add(obj);
                 }
-                
+
                 return data.OrderBy(x => x.transactionDate).ThenBy(x => x.credit).ToList();
             }
             catch (Exception e)
@@ -716,9 +718,9 @@ namespace Purchases.MyLogic
                     dList = db.Transactions.Where(x => x.DocumentTypeId != 5).ToList();
                 }
 
-                if(bankId != null)
+                if (bankId != null)
                 {
-                    dList = dList.Where(x=> x.TransactionDetails.Any(q=> q.AccTreeId == bankId)).ToList();
+                    dList = dList.Where(x => x.TransactionDetails.Any(q => q.AccTreeId == bankId)).ToList();
                 }
 
                 foreach (var item in dList)
@@ -791,7 +793,7 @@ namespace Purchases.MyLogic
                         }
                     }
                 }
-                
+
                 return data.OrderBy(x => x.transactionDate).ThenBy(x => x.debit).ToList();
             }
             catch (Exception e)
@@ -831,7 +833,7 @@ namespace Purchases.MyLogic
                 return data;
             }
         }
-        
+
         // طباعة ضريبة ال 1% الخاصة بالمصروفات
         public List<TransactionVM> printTaxReport()
         {
@@ -865,7 +867,7 @@ namespace Purchases.MyLogic
             }
         }
 
-       // ----- خاص بضربية الدخل تم الانشاء بواسطة ناجي 
+        // ----- خاص بضربية الدخل تم الانشاء بواسطة ناجي 
         public List<TransactionVM> GetIncomeTaxInDateRangeForSearch(DateTime? dateFrom, DateTime? dateTo, int? bankId, string userId)
         {
             List<TransactionVM> data = new List<TransactionVM>();
@@ -960,7 +962,7 @@ namespace Purchases.MyLogic
                 var PrintCheckList = db.PrintChecks.ToList();
 
                 foreach (var item in dList)
-                { 
+                {
                     var myObj = item.TransactionDetails.FirstOrDefault(x => x.TransactionId == item.Id && x.AccTreeId == accTreeId);
 
                     TransactionVM Obj = new TransactionVM();
@@ -1012,7 +1014,7 @@ namespace Purchases.MyLogic
                 if (dateFrom != null & dateTo != null)
                 {
                     dList = db.Transactions.Where(x =>
-                    x.FinancialCycleId == financialCycleId && 
+                    x.FinancialCycleId == financialCycleId &&
                     x.TransactionDetails.Any(t => t.AccTreeId == 228 && t.Credit > 0) &&
                     DbFunctions.TruncateTime(x.TransactionDate) >= DbFunctions.TruncateTime(dateFrom) &&
                     DbFunctions.TruncateTime(x.TransactionDate) <= DbFunctions.TruncateTime(dateTo)).ToList();
@@ -1092,7 +1094,7 @@ namespace Purchases.MyLogic
                 return data;
             }
         }
-        
+
         // ذر البحث في شاشة طباعة تقرير ضريبة ال 1% مصروفات
         public List<BankTransferVM> GetTransfDateRangeForSearch(DateTime? dateFrom, DateTime? dateTo)
         {
@@ -1108,13 +1110,13 @@ namespace Purchases.MyLogic
                 }
                 else
                 {
-                    dList = db.Transactions.Where(x => x.DocumentTypeId == 5).Select(s=> s.Id).ToList();
+                    dList = db.Transactions.Where(x => x.DocumentTypeId == 5).Select(s => s.Id).ToList();
                 }
 
                 foreach (var item in dList)
                 {
                     BankTransferVM obj = new BankTransferVM();
-                    var itemDebit = db.TransactionDetails.FirstOrDefault(x => x.TransactionId == item & x.Debit > 0 );
+                    var itemDebit = db.TransactionDetails.FirstOrDefault(x => x.TransactionId == item & x.Debit > 0);
 
                     obj.TransactionId = itemDebit.TransactionId;
                     obj.Note = itemDebit.Transaction.Note;
@@ -1126,10 +1128,10 @@ namespace Purchases.MyLogic
                     obj.DebitAccTreeName = itemDebit.AccountTree.AccName;
 
                     var itemCredit = db.TransactionDetails.FirstOrDefault(x => x.TransactionId == item & x.Credit > 0);
-                    
+
                     obj.FromAccTreeId = itemCredit.AccTreeId;
                     obj.CreditAccTreeName = itemCredit.AccountTree.AccName;
-                    
+
                     data.Add(obj);
                 }
 
@@ -1161,7 +1163,7 @@ namespace Purchases.MyLogic
                     RetrivedDataList = db.TransactionDetails.Where(x => x.BalanceId != null && x.Balance.Credint > 0).ToList();
                 }
 
-                var balanceIdList = RetrivedDataList.OrderBy(x=>x.AccountTree.AccParent).Select(b => b.BalanceId).ToList();
+                var balanceIdList = RetrivedDataList.OrderBy(x => x.AccountTree.AccParent).Select(b => b.BalanceId).ToList();
                 double deviationRelative = 0;
                 foreach (int item in balanceIdList)
                 {
@@ -1169,14 +1171,14 @@ namespace Purchases.MyLogic
 
                     obj.balanceId = item;
                     obj.credint = RetrivedDataList.FirstOrDefault(x => x.BalanceId == item).Balance.Credint;
-                    obj.sumOfDebit = RetrivedDataList.Where(x=>x.BalanceId == item).Sum(x => x.Debit);
-                    obj.sumOfCredit = RetrivedDataList.Where(x=>x.BalanceId == item).Sum(x => x.Credit);
-                    obj.actualExchange =  obj.sumOfDebit + obj.sumOfCredit;
+                    obj.sumOfDebit = RetrivedDataList.Where(x => x.BalanceId == item).Sum(x => x.Debit);
+                    obj.sumOfCredit = RetrivedDataList.Where(x => x.BalanceId == item).Sum(x => x.Credit);
+                    obj.actualExchange = obj.sumOfDebit + obj.sumOfCredit;
                     obj.accTreeName = RetrivedDataList.FirstOrDefault(x => x.BalanceId == item).Balance.AccountTree.AccName;
-                    
+
                     int? accTreeId = RetrivedDataList.FirstOrDefault(x => x.BalanceId == item).Balance.AccountTreeId;
 
-                    obj.relativeDeviation = AccountTopType == 3 || trc.getTopParentId(accTreeId) == 3? obj.credint + obj.actualExchange : obj.credint - obj.actualExchange;
+                    obj.relativeDeviation = AccountTopType == 3 || trc.getTopParentId(accTreeId) == 3 ? obj.credint + obj.actualExchange : obj.credint - obj.actualExchange;
                     deviationRelative = Math.Round(Convert.ToDouble((obj.actualExchange / obj.credint) * 100));
                     obj.deviationRelative = Convert.ToDecimal(deviationRelative);
 
@@ -1215,6 +1217,9 @@ namespace Purchases.MyLogic
                                                                 .Where(x => x.Transaction.FinancialCycleId == financeCycleId
                                                                                && x.AccTreeId == accTreeIdForBank);
 
+            var AccountSubId = db.AccountSubs.FirstOrDefault(q => q.AccTreeId == accTreeIdForBank).Id;
+            var bankAccountCurrencyTypeId = db.BankAccounts.FirstOrDefault(q => q.AccountSubId == AccountSubId).CurrencyTypeId;
+
             if (dateFrom.HasValue && dateTo.HasValue)
             {
                 var from = dateFrom.Value.Date;
@@ -1233,6 +1238,8 @@ namespace Purchases.MyLogic
                     note = g.Note,
                     transactionId = g.TransactionId,
                     Id = g.Id,
+                    exchangeRate = g.Transaction.ExchangeRate,
+                    documentTypeId = g.Transaction.DocumentTypeId,
                     recipient = g.Transaction.Recipient,
                     transactionDate = g.Transaction.TransactionDate,
                 })
@@ -1241,7 +1248,9 @@ namespace Purchases.MyLogic
             result.ForEach(r =>
             {
                 r.transactionDateStr = r.transactionDate.HasValue ? sh.configDate(r.transactionDate.Value) : "";
-            }) ;
+                r.credit = bankAccountCurrencyTypeId == 1 &&  r.documentTypeId == 5? r.credit * r.exchangeRate : r.credit;
+                r.debit = bankAccountCurrencyTypeId == 1 && r.documentTypeId == 5? r.debit * r.exchangeRate : r.debit;
+            });
             return result;
         }
 
@@ -1255,11 +1264,11 @@ namespace Purchases.MyLogic
             var FinancialCycleAccountTreeIdList = new List<dynamic>();
             List<TransactionDetail> RetrivedDataList = new List<TransactionDetail>();
 
-           // decimal MonthsPercentage = 100; // نفرض مبدئياً إنها 100%
+            // decimal MonthsPercentage = 100; // نفرض مبدئياً إنها 100%
             int monthsDiff = 0;
             if (dateFrom != null && dateTo != null)
             {
-                monthsDiff =((dateTo.Value.Year - dateFrom.Value.Year) * 12) + (dateTo.Value.Month - dateFrom.Value.Month) + 1;
+                monthsDiff = ((dateTo.Value.Year - dateFrom.Value.Year) * 12) + (dateTo.Value.Month - dateFrom.Value.Month) + 1;
 
                 if (dateTo.Value.Day < dateFrom.Value.Day)
                 {
@@ -1267,7 +1276,7 @@ namespace Purchases.MyLogic
                 }
 
                 // نحسب النسبة
-               // MonthsPercentage = Math.Round((decimal)(12.0 / monthsDiff), 0);
+                // MonthsPercentage = Math.Round((decimal)(12.0 / monthsDiff), 0);
 
                 // باقي استعلام الداتا
                 RetrivedDataList = db.TransactionDetails.Where(x =>
@@ -1296,11 +1305,11 @@ namespace Purchases.MyLogic
 
                 if (data.Contains(accParent)) // && !data.Contains(accTreeId)
                 {
-                    FinancialCycleAccountTreeIdList.Add(new {accTreeId, accParent});
+                    FinancialCycleAccountTreeIdList.Add(new { accTreeId, accParent });
                 }
             }
             /*------end--------*/
-            
+
             var balances = db.Balances.Where(x => x.FinanceCycleId == financeCycleId).ToList();
             newData = data.Where(x => !balances.Any(b => b.AccountTreeId == x)).ToList();
 
@@ -1320,12 +1329,12 @@ namespace Purchases.MyLogic
                 objPrent.credint = Math.Round((decimal)objPrent.credint, 2);
                 objPrent.credintPercent = Math.Round((decimal)objPrent.credintPercent, 2);
 
-                var additionalList = FinancialCycleAccountTreeIdList.Where(x=> x.accParent == item).Select(x=> x.accTreeId).ToList();
+                var additionalList = FinancialCycleAccountTreeIdList.Where(x => x.accParent == item).Select(x => x.accTreeId).ToList();
                 var newBalances = balances.Where(x => x.AccountTree.AccParent == item || additionalList.Contains(x.AccountTreeId)).ToList();
 
                 foreach (var item1 in newBalances)
                 {
-                    if(relevantItems.Any(x=> x.AccTreeId == item1.AccountTreeId && x.ParentId != item))
+                    if (relevantItems.Any(x => x.AccTreeId == item1.AccountTreeId && x.ParentId != item))
                     {
                         continue;
                     }
@@ -1341,10 +1350,10 @@ namespace Purchases.MyLogic
                     var transactionDetails = RetrivedDataList.Where(x => x.BalanceId == item1.Id).ToList();
                     obj.actualExchange = transactionDetails.Sum(x => CalculateActualExchange(x.Transaction.CurrencyId, x.Transaction.TransactionDate, x.Debit))
                                         - transactionDetails.Sum(x => CalculateActualExchange(x.Transaction.CurrencyId, x.Transaction.TransactionDate, x.Credit));
-                    
+
                     res.Add(obj);
                 }
-                
+
                 objPrent.sumOfCredint = res.Sum(x => x.credint);
                 objPrent.actualExchange = res.Sum(x => x.actualExchange);
                 objPrent.details = res;
@@ -1362,7 +1371,7 @@ namespace Purchases.MyLogic
             List<TransactionDetail> RetrivedDataList = new List<TransactionDetail>();
 
             // دي عشان اقسم مبلغ الموازنة علي عدد الشهور المطلوب ليها التقرير
-           // decimal MonthsPercentage = 100; // نفرض مبدئياً إنها 100%
+            // decimal MonthsPercentage = 100; // نفرض مبدئياً إنها 100%
             int monthsDiff = 0;
             if (dateFrom != null & dateTo != null)
             {
@@ -1377,21 +1386,21 @@ namespace Purchases.MyLogic
                 //MonthsPercentage = Math.Round((decimal)(12.0 / monthsDiff), 2);
 
 
-                RetrivedDataList = db.TransactionDetails.Where(x => 
+                RetrivedDataList = db.TransactionDetails.Where(x =>
                 x.Transaction.FinancialCycleId == financeCycleId &&
-                x.BalanceId != null && x.Balance.Credint > 0 
+                x.BalanceId != null && x.Balance.Credint > 0
                 && DbFunctions.TruncateTime(x.Transaction.TransactionDate) >= DbFunctions.TruncateTime(dateFrom) & DbFunctions.TruncateTime(x.Transaction.TransactionDate) <= DbFunctions.TruncateTime(dateTo)).ToList();
             }
             else
             {
                 RetrivedDataList = db.TransactionDetails.Where(x =>
-                    x.Transaction.FinancialCycleId == financeCycleId && 
+                    x.Transaction.FinancialCycleId == financeCycleId &&
                     x.BalanceId != null && x.Balance.Credint > 0).ToList();
             }
 
             var data = trc.getAllItemsByParentId(ParentId);
             var balances = db.Balances.Where(x => x.FinanceCycleId == financeCycleId).ToList();
-            
+
             newData = data.Where(x => balances.Any(b => b.AccountTreeId == x)).ToList();
 
             foreach (var item in newData)
@@ -1413,7 +1422,7 @@ namespace Purchases.MyLogic
                 objPrent.sumOfCredint = res.Sum(x => x.credint);
                 //objPrent.actualExchange = RetrivedDataList.Where(q=> q.Transaction.CurrencyId == 1).Where(x => x.AccTreeId == item).Sum(x => Math.Abs((x.Credit - x.Debit)??0));
 
-                objPrent.actualExchange = RetrivedDataList.Where(x => x.AccTreeId == item).Sum(x => x.Transaction.CurrencyId == 1? 
+                objPrent.actualExchange = RetrivedDataList.Where(x => x.AccTreeId == item).Sum(x => x.Transaction.CurrencyId == 1 ?
                     Math.Abs((x.Credit - x.Debit) ?? 0)
                     : CalculateActualExchange(x.Transaction.CurrencyId, x.Transaction.TransactionDate, (x.Credit + x.Debit) ?? 0) ?? 0);
 
@@ -1437,7 +1446,7 @@ namespace Purchases.MyLogic
 
         private decimal? CalculateActualExchange(int? currencyId, DateTime? transactionDate, decimal? amount)
         {
-            if(currencyId == null || transactionDate == null)
+            if (currencyId == null || transactionDate == null)
                 return 0;
 
             if (amount == null)
@@ -1451,7 +1460,7 @@ namespace Purchases.MyLogic
             if (CurrencyDetailObj == null)
                 return 0;
 
-           return CurrencyDetailObj.ExchangeRate* amount;
+            return CurrencyDetailObj.ExchangeRate * amount;
         }
 
         // دي حسب البنك رئاسة او بورتسودان
@@ -1490,7 +1499,7 @@ namespace Purchases.MyLogic
             }
 
             TransactionDetailList = TransactionDetailList.Where(x => DocTypeIds.Contains(x.Transaction.DocumentTypeId)).ToList();
-            RetrivedDataListIds = TransactionDetailList.Where(q => q.Transaction.FinancialCycleId == financeCycleId).Select(q=> q.TransactionId).ToList();
+            RetrivedDataListIds = TransactionDetailList.Where(q => q.Transaction.FinancialCycleId == financeCycleId).Select(q => q.TransactionId).ToList();
 
             RetrivedDataList = db.TransactionDetails.Where(q => RetrivedDataListIds.Contains(q.TransactionId)).ToList();
             var data = trc.getAllItemsByParentId(0);
@@ -1630,8 +1639,8 @@ namespace Purchases.MyLogic
                     //                    .Sum(x => x.Debit + x.Credit)
                     actualExchange = retrievedDataList
                                         .Where(x => x.BalanceId == item1.Id)
-                                        .Sum(x => CalculateActualExchange(x.Transaction.CurrencyId,x.Transaction.TransactionDate, x.Debit + x.Credit)??0) 
-                                            
+                                        .Sum(x => CalculateActualExchange(x.Transaction.CurrencyId, x.Transaction.TransactionDate, x.Debit + x.Credit) ?? 0)
+
                 }).ToList();
 
                 var parentDto = new BalanceVM
@@ -1704,7 +1713,7 @@ namespace Purchases.MyLogic
         {
             var query = db.TransactionDetails.AsQueryable();
 
-            query = query.Where(x =>x.Transaction.FinancialCycleId == financeCycleId);
+            query = query.Where(x => x.Transaction.FinancialCycleId == financeCycleId);
 
             if (dateFrom.HasValue && dateTo.HasValue)
             {
@@ -1749,7 +1758,7 @@ namespace Purchases.MyLogic
             var parentRes = new List<BalanceVM>();
             var transactionDetailsQuery = db.TransactionDetails.AsQueryable();
             transactionDetailsQuery = transactionDetailsQuery.Where(x => x.Transaction.FinancialCycleId == financeCycleId);
-           
+
             if (dateFrom.HasValue && dateTo.HasValue)
             {
                 var from = dateFrom.Value.Date;
@@ -1768,7 +1777,7 @@ namespace Purchases.MyLogic
                     // get data here
                 })
                 .ToList();
-            return result;  
+            return result;
         }
         /*---------------------------------------------------------------تقارير الحسابات الختامية--------------------------------------------------*/
         // تقرير ميزان المراجعة بالارصدة- يعني كل حساب  والرصيد ال فيهو
@@ -1782,20 +1791,20 @@ namespace Purchases.MyLogic
             List<TransactionDetail> RetrivedDataList = new List<TransactionDetail>();
 
             // دي عشان اقسم مبلغ الموازنة علي عدد الشهور المطلوب ليها التقرير
-           
+
             RetrivedDataList = db.TransactionDetails.Where(x => x.Transaction.FinancialCycleId == financeCycleId).ToList();
 
-            if(RetrivedDataList == null)
+            if (RetrivedDataList == null)
             {
                 return null;
             }
 
-            foreach(var item in RetrivedDataList)
+            foreach (var item in RetrivedDataList)
             {
-                BalanceVM obj =new BalanceVM();
+                BalanceVM obj = new BalanceVM();
                 obj.credint = item.Credit;
                 obj.actualExchange = item.Debit;
-                obj.accTreeName = item.BalanceId != null ? item.Balance.AccountTree.AccName: "";
+                obj.accTreeName = item.BalanceId != null ? item.Balance.AccountTree.AccName : "";
                 obj.Id = item.BalanceId != null ? (int)item.BalanceId : 0;
 
                 parentRes.Add(obj);
@@ -1873,7 +1882,7 @@ namespace Purchases.MyLogic
             var data = trc.getAllItemsByParentId(ParentId);
             var tobObjPrentAccName = db.AccountTrees.Find(ParentId).AccName;
             var balances = db.Balances.Where(x => x.FinanceCycleId == financeCycleId).ToList();
-            newData = data.Where(x => !balances.Any(b => b.AccountTreeId == x)).ToList();            
+            newData = data.Where(x => !balances.Any(b => b.AccountTreeId == x)).ToList();
             // newData = data.Where(x => !db.AccountSubs.Any(s => s.AccTreeId == x)).ToList();
             // newData = isExpense == true ? data.Where(x => !balances.Any(b => b.AccountTreeId == x)).ToList() : data.ToList();
             BalanceVM tobObjPrent = new BalanceVM();
@@ -1948,7 +1957,7 @@ namespace Purchases.MyLogic
             var tobObjPrentAccName = db.AccountTrees.Find(ParentId).AccName;
             var balances = db.Balances.Where(x => x.FinanceCycleId == financeCycleId).ToList();
             List<int> newData = data.Where(x => !balances.Any(b => b.AccountTreeId == x)).ToList();
-            
+
             foreach (var item in newData)
             {
                 var res = new List<BalanceVM>();
@@ -2013,7 +2022,7 @@ namespace Purchases.MyLogic
                 actualExchange = 0,
                 details = new List<BalanceVM>()
             };
-            
+
             // إضافة العنصر الحالي إلى قائمة العناصر المعالجة
             oldList.Add(parentId);
 

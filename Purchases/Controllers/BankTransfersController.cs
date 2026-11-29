@@ -247,7 +247,7 @@ namespace Purchases.Controllers
                         TransactionDetail tdCredit = new TransactionDetail();
 
                         tdDebit.AccTreeId = data.FromAccTreeId;
-                        tdDebit.Debit = data.Amount * t.ExchangeRate;
+                        tdDebit.Debit = data.Amount;
                         tdDebit.Credit = 0;
                         tdDebit.TransactionId = t.Id;
                         tdDebit.CreatedBy = userid;
@@ -296,7 +296,7 @@ namespace Purchases.Controllers
                     {
                         Transaction t = db.Transactions.Find(data.Id);
 
-                        t.Amount = data.Amount * data.ExchangeRate;
+                        t.Amount = data.Amount;
                         t.CurrencyId = currencyFrom;
                         t.DocumentTypeId = 5;
                         t.ExchangeRate = data.ExchangeRate;
