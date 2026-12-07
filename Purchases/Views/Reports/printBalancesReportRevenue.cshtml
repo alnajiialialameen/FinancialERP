@@ -56,8 +56,17 @@
 
         <table class="">
             <thead >
-                <tr class="text-center" >
-                    <td>الايراد الفعلي</td>
+                <tr class="text-center">
+                    @{
+                        if (!ViewBag.AccName.Contains("يراد"))
+                        {
+                            <td>الصرف الفعلي</td>
+                        }
+                        else
+                        {
+                            <td>الإيراد الفعلي</td>
+                        }
+                    }
                     <td>الاعتماد النسبي</td>
                     <td>الاعتماد الكلي</td>
                     <td colspan="3">البند</td>
