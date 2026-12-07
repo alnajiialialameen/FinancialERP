@@ -1101,7 +1101,7 @@
             // إذا كان هناك جزء عشري، أضف له الفواصل
             if (decimalPart) {
                 // var roundedDecimal = parseFloat(decimalPart).toFixed(2); // تقريب إلى خانتين عشريتين
-                var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(2)).split('.')[1];
+                var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(4)).split('.')[1];
                 // roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
                 roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
                 return integerPart + '.' + roundedDecimal;

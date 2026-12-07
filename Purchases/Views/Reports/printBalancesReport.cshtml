@@ -105,8 +105,7 @@
             <tfoot>
                 <tr class="text-center">
                     <th class="amount">@Model.Sum(s => s.details.Sum(a => a.actualExchange))</th>
-                    @*<td class="numberFormat">@Model.Where(q => q.Id == item1.Id).Sum(s => s.credint)</td>*@
-                    <th class="amount"> @Model.Sum(s => s.credintPercent)</th>
+                    <th class="amount"> @Model.Sum(s => s.details.Sum(q=> q.credintPercent))</th>
                     <th class="amount"> @Model.Sum(s => s.sumOfCredint)</th>
                     <th colspan="4">الاجمالي</th>
                 </tr>

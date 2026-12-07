@@ -135,9 +135,11 @@ namespace Purchases.CurencyOperation
         /// </summary>
         private void ExtractIntegerAndDecimalParts()
         {
-            String[] splits = Number.ToString().Split('.');
+            //String[] splits = Number.ToString().Split('.');
+            String[] splits = Number.ToString(System.Globalization.CultureInfo.InvariantCulture).Split('.');
 
-            _intergerValue = Convert.ToInt32(splits[0]);
+            //_intergerValue = Convert.ToInt32(splits[0]);
+            _intergerValue = Convert.ToInt64(splits[0]);
 
             if (splits.Length > 1)
                 _decimalValue = Convert.ToInt32(GetDecimalValue(splits[1]));

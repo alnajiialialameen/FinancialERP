@@ -393,7 +393,7 @@ namespace Purchases.Controllers
 
         // Shared/Create
         [HttpPost]
-        public async Task<ActionResult> Create(List<TransactionVM> modal)
+        public ActionResult Create(List<TransactionVM> modal)
         {
             try
             {
@@ -424,8 +424,22 @@ namespace Purchases.Controllers
                         modal.ForEach(q => q.exchangeRate = 1);
                     else
                     {
-                        var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                        var ExchangeRate =  obj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                        //var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
                         modal.ForEach(q => q.exchangeRate = ExchangeRate);
+                    }
+                }
+                else // العملية ليست تحويل بنكي
+                {
+                    if (firstObj.currencyId != 1) // اذا العملة مش جنيه سوداني لازم اجلب سعر الصرف
+                    {
+                        var ExchangeRate = obj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, firstObj.currencyId);
+                        //var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, firstObj.currencyId);
+                        modal.ForEach(q => q.exchangeRate = ExchangeRate);
+                    }
+                    else // اذا العملة جنيه سوداني يبقى سعر الصرف 1
+                    {
+                        modal.ForEach(q => q.exchangeRate = 1);
                     }
                 }
 

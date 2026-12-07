@@ -51,7 +51,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
 
-                <div class="modal-header">
+                <div class="modal-header border-0 d-flex justify-content-between align-items-center">
                     <h5 class="modal-title" id="addModalLabel">إضافة سعر صرف</h5>
 
                     <button type="button"
@@ -128,10 +128,10 @@
          aria-hidden="true"
          data-bs-backdrop="static">
 
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-scrollable modal-xl">
             <div class="modal-content">
 
-                <div class="modal-header">
+                <div class="modal-header border-0 d-flex justify-content-between align-items-center">
                     <h5 class="modal-title" id="editModalLabel">تعديل سعر الصرف</h5>
 
                     <button type="button"
@@ -207,8 +207,6 @@
             </div>
         </div>
     </div>
-
-
 }
 
 @section scripts{
@@ -220,6 +218,12 @@
         var editExchangeRateObj;
 
         $(document).ready(function () {
+             const today = new Date();
+            const selectedYear = @ViewBag.Year;
+
+            const dateValue = `${selectedYear}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            $('#ExchangeDate').val(dateValue);
 
             function loadData() {
                 dataTable = $('#tbx').DataTable({
@@ -229,7 +233,7 @@
                     },
                     "columnDefs": [
                         {
-                            "targets": [6],
+                            "targets": [5],
                             'visible': false,
                             'sClass': 'center',
                         },
@@ -252,13 +256,17 @@
                             "data": "CurrencyType"
                         },
                         {
-                            "title": "العام",
-                            "data": "Year"
+                            "title": "التاريخ",
+                            "data": "DateOfExchangeRate"
                         },
-                        {
-                            "title": "الشهر",
-                            "data": "Month"
-                        },
+                        //{
+                        //    "title": "العام",
+                        //    "data": "Year"
+                        //},
+                        //{
+                        //    "title": "الشهر",
+                        //    "data": "Month"
+                        //},
                         {
                             "title": "سعر الصرف",
                             "data": "ExchangeRate",
@@ -267,7 +275,7 @@
                             //}
                         },
                         {
-                            "title": "<i class='fa fa-cog'></i>",
+                            "title": "<i class='bi bi-gear'></i>",
                             "data": null,
                             "width": "10%",
                             "orderable": false,
@@ -329,6 +337,7 @@
             var CurrencyTypeId = data['CurrencyTypeId'];
             var CurrencyType = data['CurrencyType'];
             var ExchangeRate = data['ExchangeRate'];
+            var DateOfExchangeRate = data['DateOfExchangeRate'];
             var Month = data['Month'];
             var Year = data['Year'];
             var Id = data['Id'];
@@ -337,17 +346,19 @@
             var option = new Option(CurrencyType, CurrencyTypeId, true, true);
             $('#edCurrencyTypeId').append(option).trigger('change');
 
-            var ExchangeDate = new Date(Month + "/15/" + Year);
+            //var ExchangeDate = new Date(Month + "/15/" + Year);
             console.clear();
-            console.log(ExchangeDate);
-            const formattedDate = moment(ExchangeDate).format('MM/DD/YYYY');
+            console.log(DateOfExchangeRate);
+            const formattedDate = moment(DateOfExchangeRate).format('YYYY-MM-DD');
+
+            $('#edExchangeDate').val(formattedDate);
+
             $('#edCurrencyTypeId').val(CurrencyTypeId);
 
             editExchangeRateObj.set(ExchangeRate);
 
             console.log(formattedDate);
 
-            $('#edExchangeDate').val(formattedDate);
             $('#CurrencyDetailId').text(Id);
 
             $('#edit-modal').modal('show');

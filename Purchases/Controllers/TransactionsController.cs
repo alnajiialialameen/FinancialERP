@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using System.Reflection;
 using System.Web.Mvc;
 
 namespace Purchases.Controllers
@@ -324,12 +325,55 @@ namespace Purchases.Controllers
         public ActionResult Update(List<TransactionVM> data)
         {
             var userid = User.Identity.GetUserId();
-            SharedClass sh = new SharedClass();
-            var first = data.FirstOrDefault();
-            var currentTransactionYear = first.transactionDate.Value.Year.ToString();
+            SharedClass shObj = new SharedClass();
+            var firstObj = data.FirstOrDefault();
+            //var currentTransactionYear = first.transactionDate.Value.Year.ToString();
             // var financialCycleId = sh.GetCurrentFinancialCycleId();// اذا السنة المالية مقفولة ما يعمل اي حاجه
             //int FinancialCycleId = sh.GetFinancialCycleIdForSpecificDate(currentTransactionYear); // هنا دي مفترض تتحول حسب العام المالي للمستخدم
-            int? FinancialCycleId = sh.GetUserCurrentFinancialCycleId(userid); // جلب العام المالي للمستخدم الحالي
+            int? FinancialCycleId = shObj.GetUserCurrentFinancialCycleId(userid); // جلب العام المالي للمستخدم الحالي
+
+            // اذا العملية هي تحويل بنكى والبنكين بي نفس العملة مفترض يكون سعر الصرف 1 غير كده مفترض اجلبه من اسعار الصرف
+            // اما اذا كان عملية عادية وليست تحويل بنكي يبقى يجيبه عادي
+            if (firstObj.documentTypeId == 5) // تحويل بنكي
+            {
+                int? FirstBankAccountCurrencyType = null;
+                int? SecondBankAccountCurrencyType = null;
+
+                foreach (var item in data)
+                {
+                    if (!shObj.IsItBankAccount(item.accTrreId ?? 0))
+                        continue;
+
+                    int currencyTypeId = shObj.GetBankAccountCurrencyTypeId(item.accTrreId ?? 0);
+
+                    if (FirstBankAccountCurrencyType == null)
+                        FirstBankAccountCurrencyType = currencyTypeId;
+                    else
+                        SecondBankAccountCurrencyType = currencyTypeId;
+                }
+
+                if (FirstBankAccountCurrencyType == SecondBankAccountCurrencyType)
+                    data.ForEach(q => q.exchangeRate = 1);
+                else
+                {
+                    var ExchangeRate = shObj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                    //var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                    data.ForEach(q => q.exchangeRate = ExchangeRate);
+                }
+            }
+            else // العملية ليست تحويل بنكي
+            {
+                if (firstObj.currencyId != 1) // اذا العملة مش جنيه سوداني لازم اجلب سعر الصرف
+                {
+                    var ExchangeRate = shObj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, firstObj.currencyId);
+                    //var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, firstObj.currencyId);
+                    data.ForEach(q => q.exchangeRate = ExchangeRate);
+                }
+                else // اذا العملة جنيه سوداني يبقى سعر الصرف 1
+                {
+                    data.ForEach(q => q.exchangeRate = 1);
+                }
+            }
 
             int res = obj.UpdateData(data, userid, FinancialCycleId??0);
 
@@ -709,7 +753,6 @@ namespace Purchases.Controllers
 
             return View();
         }
-
 
         [HttpPost]
         public ActionResult SetIsTransactionPaied(int id)

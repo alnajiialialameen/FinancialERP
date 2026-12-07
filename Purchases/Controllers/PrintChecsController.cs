@@ -137,7 +137,7 @@ namespace Purchases.Controllers
             ViewBag.recipient = recipient;
             int myPayNo = Convert.ToInt32(payNo);
 
-            int res = obj.SaveData(db, Id, dueDate, myPayNo, amount, textAmount, checkNo, recipient, checkType : 1, userid);
+            int res = obj.SaveData(db, Id, dueDate, myPayNo, amount, textAmount, checkNo, recipient, 1, userid);
             if(res > 0)
             {
                 return View();

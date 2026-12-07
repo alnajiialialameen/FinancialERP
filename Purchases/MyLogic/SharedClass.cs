@@ -166,7 +166,8 @@ namespace Purchases.MyLogic
         {
             try
             {
-                var dataList = db.TransactionDetails.Where(x => x.TransactionId == TransactionId).ToList();
+                //var dataList = db.TransactionDetails.Where(x => x.TransactionId == TransactionId).ToList();
+                var dataList = db.TransactionDetails.Where(x => x.TransactionId == TransactionId && x.Credit > 0).ToList();
                 var accountsList = db.AccountTrees.Where(x => x.AccParent == 7 & x.AccountSubs.Any(s => s.AccTreeId == x.Id));
                 foreach (var item in dataList)
                 {
@@ -442,6 +443,22 @@ namespace Purchases.MyLogic
                 return 0;
             }
         }
+        public decimal GetExchangeRateByDate(DateTime transactionDate, int? currncyId)
+        {
+            try
+            {
+                decimal res = 1;
+                if (db.CurrencyDetails.Any(x => x.CurrencyTypeId == currncyId && x.DateOfExchangeRate == transactionDate && x.IsActive != false))
+                {
+                    res = db.CurrencyDetails.FirstOrDefault(x => x.CurrencyTypeId == currncyId && x.DateOfExchangeRate == transactionDate && x.IsActive != false).ExchangeRate;
+                }
+                return res;
+            }
+            catch (Exception e)
+            {
+                return 0;
+            }
+        }
 
         /// <summary>
         /// دي برسل ليها كل البنود ال دخلت في العملية لو كانت حساب بنك او ليست حساب بنك وبترجع لي رقم البنك
@@ -475,7 +492,7 @@ namespace Purchases.MyLogic
         }
 
         // اضافة قيد 
-        public int Create(List<TransactionVM> modal, string userid)
+        public int Create(List<TransactionVM> modal, string userid) 
         {
             db.Database.CommandTimeout = 220;
             var firstObj = modal.FirstOrDefault();
@@ -535,13 +552,24 @@ namespace Purchases.MyLogic
                     t.DocumentTypeId = modal[0].documentTypeId;
                     t.Amount = modal.Sum(x => x.debit);
                     t.Recipient = modal[0].recipient;
-                    t.ExchangeRate = modal[0].exchangeRate;
+                    t.ExchangeRate = modal[0].exchangeRate ?? 1;
                     t.FinancialCycleId = FinancialCycleId;
                     t.CreatedBy = userid;
                     t.CreatedDate = now;
                     t.CreationDate = now;
 
-                    var balances = db.Balances.Where(x => x.FinanceCycleId == FinancialCycleId);
+                    //var exchangeRate = 1m;
+                    //if (modal[0].documentTypeId == 5) // تحويل بنكي
+                    //{
+
+
+                    //    exchangeRate = this.GetExchangeRateByDate(Convert.ToDateTime(modal[0].transactionDate), modal[0].currencyId);
+                    //}
+                    //else
+                    //{
+                    //    exchangeRate = this.GetExchangeRateByDate(Convert.ToDateTime(modal[0].transactionDate), modal[0].currencyId);
+                    //}
+                        var balances = db.Balances.Where(x => x.FinanceCycleId == FinancialCycleId);
 
                     foreach (var item in modal)
                     {
@@ -579,13 +607,13 @@ namespace Purchases.MyLogic
                     db.TransactionDetails.AddRange(tdList);
                     db.SaveChanges();
 
-
-                    if (IsTransactionHasBankAccount(t.Id) > 0  && modal.Any(q => q.CheckNo != null && q.CheckNo > 0))
+                    int bankAccountId = IsTransactionHasBankAccount(t.Id);
+                    if (bankAccountId > 0 && modal.Any(q => q.CheckNo != null && q.CheckNo > 0))
                     {
                         // add to checks table to update last used check no
                         var dueDate = this.configDate(t.TransactionDate);
-                        var checkType = firstObj.documentTypeId == 2? 2 : 1; // 2 for Incoming Checks, 1 for Outgoing Checks
-                        int res = obj.SaveData(db, t.Id, dueDate, t.Id, bankAmount.ToString(), bankAmount.ToString(), firstObj.CheckNo.ToString(), firstObj.recipient, checkType, userid);
+                        var checkType = firstObj.documentTypeId == 2 ? 2 : 1; // 2 for Incoming Checks, 1 for Outgoing Checks
+                        int res = obj.SaveData(db, t.Id, dueDate, t.Id, bankAmount.ToString(), bankAmount.ToString(), firstObj.CheckNo.ToString(), firstObj.recipient, checkType, bankAccountId, userid);
                         //if (res > 0)
                         //{
                         //    return View();

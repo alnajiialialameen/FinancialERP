@@ -11,18 +11,13 @@ namespace Purchases.MyLogic
         //private Entities db = new Entities();
         
         // الشيكات الصادرة
-        public int SaveData(Entities db, int Id, string dueDate, int payNo, string amount, string textAmount, string checkNo, string recipient, int checkType, string userid)
+        public int SaveData(Entities db, int Id, string dueDate, int payNo, string amount, string textAmount, string checkNo, string recipient, int? checkTypeId, string userid)
         {
-            // ال 3 سطور دي عشان اجيب اخر رقم شيك متاح في دفتر شيكات الحساب ده
-            //Transact tr = new Transact(db);
-            //int Ids = tr.IsItBankAccount(Id);
-            //int CheckNo = tr.GetLastUsedCheckNo(Id);
-
             Transaction tarnsObj = db.Transactions.AsNoTracking().FirstOrDefault(x => x.Id == Id);
             var AccountSubObj = tarnsObj.TransactionDetails.FirstOrDefault(x => x.Credit > 0).AccountTree.AccountSubs.FirstOrDefault();
             int AccountSubsId = Convert.ToInt32(AccountSubObj.Id);
             var bankObj = db.BankAccounts.FirstOrDefault(x => x.AccountSubId == AccountSubsId);
-            int CheckTypeOut = Convert.ToInt32(ConstValEnum.CheckTypeOut); // نوع الشيك انه يكون صادر
+            //int CheckTypeOut = Convert.ToInt32(ConstValEnum.CheckTypeOut); // نوع الشيك انه يكون صادر
 
             if (!db.PrintChecks.Any(x => x.TransactionId == Id))
             {
@@ -34,7 +29,7 @@ namespace Purchases.MyLogic
                 obj.PayNo = payNo;
                 obj.DueDate = Convert.ToDateTime(dueDate);
                 obj.Recipient = recipient;
-                obj.CheckType = checkType;
+                obj.CheckType = checkTypeId;
                 obj.BankAccountId = bankObj.Id;
                 obj.CreatedBy = userid;
                 obj.CreationDate = DateTime.Now;
@@ -59,7 +54,7 @@ namespace Purchases.MyLogic
                 obj.PayNo = payNo;
                 obj.DueDate = Convert.ToDateTime(dueDate);
                 obj.Recipient = recipient;
-                obj.CheckType = checkType;
+                obj.CheckType = checkTypeId;
                 obj.BankAccountId = bankObj.Id;
                 obj.UpdatedBy = userid;
                 obj.UpdatingDate = DateTime.Now;
@@ -75,7 +70,66 @@ namespace Purchases.MyLogic
 
             return 1;
         }
-        
+        public int SaveData(Entities db, int Id, string dueDate, int payNo, string amount, string textAmount, string checkNo, string recipient, int? checkTypeId, int? bankAccountId, string userid)
+        {
+            //Transaction tarnsObj = db.Transactions.AsNoTracking().FirstOrDefault(x => x.Id == Id);
+            //var AccountSubObj = tarnsObj.TransactionDetails.FirstOrDefault(x => x.Credit > 0).AccountTree.AccountSubs.FirstOrDefault();
+            //int AccountSubsId = Convert.ToInt32(AccountSubObj.Id);
+            //var bankObj = db.BankAccounts.FirstOrDefault(x => x.AccountSubId == AccountSubsId);
+            //int CheckTypeOut = Convert.ToInt32(ConstValEnum.CheckTypeOut); // نوع الشيك انه يكون صادر
+
+            if (!db.PrintChecks.Any(x => x.TransactionId == Id))
+            {
+                PrintCheck obj = new PrintCheck();
+
+                obj.TransactionId = Id;
+                obj.Amount = Convert.ToDecimal(amount);
+                obj.CheckNo = Convert.ToInt32(checkNo);
+                obj.PayNo = payNo;
+                obj.DueDate = Convert.ToDateTime(dueDate);
+                obj.Recipient = recipient;
+                obj.CheckType = checkTypeId;
+                obj.BankAccountId = bankAccountId;
+                obj.CreatedBy = userid;
+                obj.CreationDate = DateTime.Now;
+
+                db.PrintChecks.Add(obj);
+                db.SaveChanges();
+
+                ////هنا مفترض نعمل ترحيل طوالي عشان ما تاني يدخلوا ليهو اي تعديل بعد ما يطلع الشيك
+                //tarnsObj.Recipient = recipient;
+                //tarnsObj.UpdatedBy = userid;
+                //tarnsObj.UpdatingDate = DateTime.Now;
+                //db.Entry(tarnsObj).State = EntityState.Modified;
+                //db.SaveChanges();
+            }
+            else
+            {
+                PrintCheck obj = db.PrintChecks.FirstOrDefault(x => x.TransactionId == Id);
+
+                obj.TransactionId = Id;
+                obj.Amount = Convert.ToDecimal(amount);
+                obj.CheckNo = Convert.ToInt32(checkNo);
+                obj.PayNo = payNo;
+                obj.DueDate = Convert.ToDateTime(dueDate);
+                obj.Recipient = recipient;
+                obj.CheckType = checkTypeId;
+                obj.BankAccountId = bankAccountId;
+                obj.UpdatedBy = userid;
+                obj.UpdatingDate = DateTime.Now;
+
+                //هنا مفترض نعمل ترحيل طوالي عشان ما تاني يدخلوا ليهو اي تعديل بعد ما يطلع الشيك
+                //tarnsObj.Recipient = recipient;
+                //tarnsObj.UpdatedBy = userid;
+                //tarnsObj.UpdatingDate = DateTime.Now;
+                //db.Entry(tarnsObj).State = EntityState.Modified;
+                db.Entry(obj).State = EntityState.Modified;
+                db.SaveChanges();
+            }
+
+            return 1;
+        }
+
         //// الشيكات الصادرة
         //public int SaveDataNew(List<TransactionVM> modal, string userid)
         //{
@@ -267,6 +321,6 @@ namespace Purchases.MyLogic
 
         //    return 1;
         //}
-    
+
     }
 }

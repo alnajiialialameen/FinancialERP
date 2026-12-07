@@ -6,6 +6,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using System.Data.Entity;
+using Microsoft.AspNet.Identity;
 
 namespace Purchases.Controllers
 {
@@ -13,31 +14,53 @@ namespace Purchases.Controllers
     {
         private Entities db = new Entities();
         private TreeClass trcls = new TreeClass();
+        private SharedClass sh = new SharedClass();
+        private string userYear = "";
+
+        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            base.OnActionExecuting(filterContext);
+            var userId = User.Identity.GetUserId();
+            userYear = sh.GetUserCurrentFinancialCycleYear(userId);
+        }
 
         // GET: CurrencyDetails
         public ActionResult Index()
         {
+            ViewBag.Year = userYear;
             return View();
         }
         
         public ActionResult LoadData()
         {
-            List<object> data = new List<object>();
-            foreach (var c in db.CurrencyDetails.ToList())
-            {
-                var item = new
-                {
-                    Id = c.Id,
-                    Year = c.Year,
-                    Month = c.Month,
-                    ExchangeRate = c.ExchangeRate,
-                    CurrencyTypeId = c.CurrencyTypeId,
-                    CurrencyType = c.CurrencyType.Name,
-                };
+            var userId = User.Identity.GetUserId();
+            var year = sh.GetUserCurrentFinancialCycleYear(userId);
 
-                data.Add(item);
-            }
-            
+            var data = db.CurrencyDetails
+                                    .Where(q => q.DateOfExchangeRate.Value.Year.ToString() == year)
+                                    .Select(c => new
+                                    {
+                                        Id = c.Id,
+                                        Year = c.Year,
+                                        Month = c.Month,
+                                        ExchangeRate = c.ExchangeRate,
+                                        CurrencyTypeId = c.CurrencyTypeId,
+                                        DateOfExchangeRate = c.DateOfExchangeRate,
+                                        CurrencyType = c.CurrencyType.Name
+                                    })
+                                    .ToList()
+                                    .Select(c => new
+                                    {
+                                        c.Id,
+                                        c.Year,
+                                        c.Month,
+                                        c.ExchangeRate,
+                                        c.CurrencyTypeId,
+                                        DateOfExchangeRate = sh.configDate(c.DateOfExchangeRate),
+                                        c.CurrencyType
+                                    })
+                                    .ToList();
+
             return Json(data, JsonRequestBehavior.AllowGet);
         }
         

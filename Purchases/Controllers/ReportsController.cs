@@ -1409,5 +1409,12 @@ namespace Purchases.Controllers
             return View();
         }
 
+        public ActionResult GetAmountText(decimal? amount)
+        {
+            BaseClass baseClass = new BaseClass();
+            string txtSumOfBous = baseClass.ChangeNumberToText(amount.ToString(), 0);
+            
+            return Json(new { amount = amount, text = txtSumOfBous }, JsonRequestBehavior.AllowGet);        
+        }
     }
 }

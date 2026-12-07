@@ -141,7 +141,7 @@
                                                 <i class="fa fa-cash-register"></i>
                                             </span>
 
-                                            <input type="text"
+                                            <input type="date"
                                                    class="form-control calendar open-date"
                                                    id="open-date"
                                                    name="open-date"
@@ -378,7 +378,7 @@
                 "AccName": $('#name').val(),
                 "BankLabel": $('#bankLabel').val(),
                 "accParentName": "البنوك",
-                "AccId": $('#AccId').text(),
+                "AccId": parseInt($('#AccId').text()),
                 "Id": $('#Id').text(),
                 "FirstSignature": $('#firstSignature').val(),
                 "SecondSignature": $('#secondSignature').val(),
@@ -387,12 +387,12 @@
             };
             console.clear();
             console.log(ob);
-            var url = '';
-            if ($('.btnSave').text() == 'حفظ') {
-                url = '/BankAccounts/Create';
-            } else {
-                url = '/BankAccounts/Update';
-            }
+            var url =  '/BankAccounts/Create';
+            //if ($('.btnSave').text() == 'حفظ') {
+            //    url = '/BankAccounts/Create';
+            //} else {
+            //    url = '/BankAccounts/Update';
+            //}
             $.ajax({
                 url: url,
                 type: "POST",
@@ -420,7 +420,7 @@
             //get AccountSubId which is hidden value
             var AccountSubId = currentRow.find("td:eq(0)").text();
             var name = currentRow.find("td:eq(1)").text();
-            var AccTreeId = currentRow.find("td:eq(1)").text();
+            var AccTreeId = currentRow.find("td:eq(0)").text();
 
             $('#AccountSubId').text(AccountSubId);
             $('#name').val(name);
@@ -465,8 +465,11 @@
                     $('#open-date').val(openDate);
                     $('#iban').val(data['IBan']);
 
-                    $('.btnSave').text('تعديل');
-                    $('.btnSave').removeClass('btn-primary').addClass('btn-warning');
+                    if (data['Id'])
+                    {
+                        $('.btnSave').text('تعديل');
+                        $('.btnSave').removeClass('btn-primary').addClass('btn-warning');
+                    }
                 }
             });
 

@@ -170,7 +170,7 @@ namespace Purchases.MyLogic
                     string textAmount = b.ChangeNumberToText(data.Sum(x => x.debit).ToString(), 0);
                     string recipient = data.FirstOrDefault().recipient;
 
-                    int res = obj.SaveData(db, tra.Id, tra.TransactionDate.Value.ToShortDateString(), tra.Id, data.Sum(x => x.credit).ToString(), textAmount, checkNo, recipient, checkType: 1, userid);
+                    int res = obj.SaveData(db, tra.Id, tra.TransactionDate.Value.ToShortDateString(), tra.Id, data.Sum(x => x.credit).ToString(), textAmount, checkNo, recipient, 1, userid);
 
                     if (res > 0)
                     {

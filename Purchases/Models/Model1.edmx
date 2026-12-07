@@ -422,7 +422,7 @@
           <Property Name="DocumentTypeId" Type="int" Nullable="false" />
           <Property Name="CurrencyId" Type="int" />
           <Property Name="FinancialCycleId" Type="int" />
-          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="4" />
           <Property Name="TransactionDate" Type="datetime" />
           <Property Name="ExchangeRate" Type="decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="nvarchar" MaxLength="150" />
@@ -444,8 +444,8 @@
           <Property Name="DeletedTransactionId" Type="int" Nullable="false" />
           <Property Name="AccTreeId" Type="int" Nullable="false" />
           <Property Name="BalanceId" Type="int" />
-          <Property Name="Debit" Type="decimal" Precision="18" Scale="2" />
-          <Property Name="Credit" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Debit" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Credit" Type="decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="nvarchar" MaxLength="150" />
           <Property Name="CreatedBy" Type="nvarchar" MaxLength="128" />
           <Property Name="CreationDate" Type="datetime" />
@@ -551,7 +551,7 @@
           <Property Name="CheckType" Type="int" />
           <Property Name="PayNo" Type="int" />
           <Property Name="CheckNo" Type="int" />
-          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="4" />
           <Property Name="DueDate" Type="datetime" />
           <Property Name="Recipient" Type="nvarchar" MaxLength="50" />
           <Property Name="CreatedBy" Type="nvarchar" MaxLength="128" />
@@ -641,7 +641,7 @@
           <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="DocumentTypeId" Type="int" Nullable="false" />
           <Property Name="CurrencyId" Type="int" />
-          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="4" />
           <Property Name="TransactionDate" Type="datetime" />
           <Property Name="ExchangeRate" Type="decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="nvarchar" MaxLength="150" />
@@ -668,8 +668,8 @@
           <Property Name="TransactionId" Type="int" Nullable="false" />
           <Property Name="AccTreeId" Type="int" Nullable="false" />
           <Property Name="BalanceId" Type="int" />
-          <Property Name="Debit" Type="decimal" Precision="18" Scale="2" />
-          <Property Name="Credit" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Debit" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Credit" Type="decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="nvarchar" MaxLength="150" />
           <Property Name="CreatedBy" Type="nvarchar" MaxLength="128" />
           <Property Name="CreationDate" Type="datetime" />
@@ -685,7 +685,7 @@
           <Property Name="BankName" Type="nvarchar" MaxLength="50" />
           <Property Name="BranchName" Type="nvarchar" MaxLength="50" />
           <Property Name="AccountNumber" Type="nvarchar" MaxLength="50" />
-          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="4" />
           <Property Name="TransactionId" Type="int" />
           <Property Name="BankAccountId" Type="int" />
         </EntityType>
@@ -716,10 +716,10 @@
           </Key>
           <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="CurrencyTypeId" Type="int" Nullable="false" />
-          <Property Name="DateOfExchangeRate" Type="date" />
           <Property Name="Month" Type="int" Nullable="false" />
           <Property Name="Year" Type="int" Nullable="false" />
           <Property Name="ExchangeRate" Type="decimal" Precision="18" Scale="4" Nullable="false" />
+          <Property Name="DateOfExchangeRate" Type="date" />
           <Property Name="IsActive" Type="bit" Nullable="false" />
           <Property Name="CreatedBy" Type="nvarchar" MaxLength="128" />
           <Property Name="CreationDate" Type="datetime" />
@@ -4436,7 +4436,7 @@
           <Property Name="DocumentTypeId" Type="Int32" Nullable="false" />
           <Property Name="CurrencyId" Type="Int32" />
           <Property Name="FinancialCycleId" Type="Int32" />
-          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="TransactionDate" Type="DateTime" Precision="3" />
           <Property Name="ExchangeRate" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
@@ -4463,8 +4463,8 @@
           <Property Name="DeletedTransactionId" Type="Int32" Nullable="false" />
           <Property Name="AccTreeId" Type="Int32" Nullable="false" />
           <Property Name="BalanceId" Type="Int32" />
-          <Property Name="Debit" Type="Decimal" Precision="18" Scale="2" />
-          <Property Name="Credit" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Debit" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Credit" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
           <Property Name="CreatedBy" Type="String" MaxLength="128" FixedLength="false" Unicode="true" />
           <Property Name="CreationDate" Type="DateTime" Precision="3" />
@@ -4589,7 +4589,7 @@
           <Property Name="CheckType" Type="Int32" />
           <Property Name="PayNo" Type="Int32" />
           <Property Name="CheckNo" Type="Int32" />
-          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="DueDate" Type="DateTime" Precision="3" />
           <Property Name="Recipient" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="CreatedBy" Type="String" MaxLength="128" FixedLength="false" Unicode="true" />
@@ -4700,7 +4700,7 @@
           <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="DocumentTypeId" Type="Int32" Nullable="false" />
           <Property Name="CurrencyId" Type="Int32" />
-          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="TransactionDate" Type="DateTime" Precision="3" />
           <Property Name="ExchangeRate" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
@@ -4737,8 +4737,8 @@
           <Property Name="TransactionId" Type="Int32" Nullable="false" />
           <Property Name="AccTreeId" Type="Int32" Nullable="false" />
           <Property Name="BalanceId" Type="Int32" />
-          <Property Name="Debit" Type="Decimal" Precision="18" Scale="2" />
-          <Property Name="Credit" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Debit" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Credit" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="Note" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
           <Property Name="CreatedBy" Type="String" MaxLength="128" FixedLength="false" Unicode="true" />
           <Property Name="CreationDate" Type="DateTime" Precision="3" />
@@ -4759,7 +4759,7 @@
           <Property Name="BankName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="BranchName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="AccountNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="4" />
           <Property Name="TransactionId" Type="Int32" />
           <Property Name="BankAccountId" Type="Int32" />
           <NavigationProperty Name="BankAccount" Relationship="Self.FK_TransactionRecipient_BankAccount" FromRole="TransactionRecipient" ToRole="BankAccount" />

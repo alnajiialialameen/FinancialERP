@@ -356,12 +356,7 @@
                             <!-- Save -->
                             <div class="row">
                                 <div class="col-12">
-
-                                    <button type="submit"
-                                            class="btn btn-success btnCreate w-100">
-                                        حفظ
-                                    </button>
-
+                                    <button type="submit" class="btn btn-success btnCreate w-100">حفظ</button>
                                 </div>
 
                             </div>
@@ -811,9 +806,9 @@
 
             select2list("#addAccName", "/Shared/getAccTrees", "اسم الحساب", "#add-modal");
 
-            creditAmountObj = CustomAutoNumeric('#creditAmount');
-            debitAmountObj = CustomAutoNumeric('#debitAmount');
-            recipientAmountObj = CustomAutoNumeric('#recipientAmount');
+            creditAmountObj = CustomAutoNumericWitDigits('#creditAmount', 4);
+            debitAmountObj = CustomAutoNumericWitDigits('#debitAmount', 4);
+            recipientAmountObj = CustomAutoNumericWitDigits('#recipientAmount', 4);
 
             loadData();
         });
@@ -1101,7 +1096,7 @@
                             addAccName: addAccName,
                             accTrreId: addAccNameId,
                             amount: 0,
-                            credit: parseFloat(creditAmount.toFixed(2)),
+                            credit: parseFloat(creditAmount.toFixed(4)),
                             debit: 0,
                             isCredit: "true",
                             documentTypeId: 8
@@ -1112,7 +1107,7 @@
                             accTrreId: addAccNameId,
                             amount: 0,
                             credit: 0,
-                            debit: parseFloat(debitAmount.toFixed(2)),
+                            debit: parseFloat(debitAmount.toFixed(4)),
                             isCredit: "false",
                             documentTypeId: 8
                         });
@@ -1127,18 +1122,18 @@
                         totalCreditAmount += parseFloat(value.credit || 0);
                     });
 
-                    var balance = parseFloat(totalCreditAmount.toFixed(2))
-                        - parseFloat(totalDebitAmount.toFixed(2));
+                    var balance = parseFloat(totalCreditAmount.toFixed(4))
+                        - parseFloat(totalDebitAmount.toFixed(4));
 
                     var tblFooter =
                         '<tr>' +
                         '<td colspan="1">الإجمالي</td>' +
-                        '<td colspan="2">' + totalDebitAmount.toFixed(2) + '</td>' +
-                        '<td colspan="2">' + totalCreditAmount.toFixed(2) + '</td>' +
+                        '<td colspan="2">' + totalDebitAmount.toFixed(4) + '</td>' +
+                        '<td colspan="2">' + totalCreditAmount.toFixed(4) + '</td>' +
                         '</tr>' +
                         '<tr>' +
                         '<td colspan="2">الصافي</td>' +
-                        '<td colspan="3">' + balance.toFixed(2) + '</td>' +
+                        '<td colspan="3">' + balance.toFixed(4) + '</td>' +
                         '</tr>';
 
                     $('.myTFoot').empty().append(tblFooter);
@@ -1173,13 +1168,13 @@
             var totalCreditAmount = 0;
 
             $.each(rptList, function (index, value) {
-                totalDebitAmount = totalDebitAmount + parseFloat(parseFloat(value.debit).toFixed(2));
-                totalCreditAmount = totalCreditAmount + parseFloat(parseFloat(value.credit).toFixed(2));
+                totalDebitAmount = totalDebitAmount + parseFloat(parseFloat(value.debit).toFixed(4));
+                totalCreditAmount = totalCreditAmount + parseFloat(parseFloat(value.credit).toFixed(4));
 
             });
 
-            totalDebitAmount = parseFloat(parseFloat(totalDebitAmount).toFixed(2));
-            totalCreditAmount = parseFloat(parseFloat(totalCreditAmount).toFixed(2));
+            totalDebitAmount = parseFloat(parseFloat(totalDebitAmount).toFixed(4));
+            totalCreditAmount = parseFloat(parseFloat(totalCreditAmount).toFixed(4));
 
             if (totalDebitAmount == 0 || totalCreditAmount == 0) {
                 toastr["error"]("يجب ادخال القيم اولا", "خطأ");
@@ -1573,7 +1568,7 @@
             // إذا كان هناك جزء عشري، أضف له الفواصل
             if (decimalPart) {
                 // var roundedDecimal = parseFloat(decimalPart).toFixed(2); // تقريب إلى خانتين عشريتين
-                var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(2)).split('.')[1];
+                var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(4)).split('.')[1];
                 // roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
                 roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
                 return integerPart + '.' + roundedDecimal;
@@ -1686,7 +1681,7 @@
 
                     });
 
-                    var balance = sumOfDebit.toFixed(2) - sumOfCredit.toFixed(2);
+                    var balance = sumOfDebit.toFixed(4) - sumOfCredit.toFixed(4);
 
                     $('#tdDebitAmount').text(formatNumber(sumOfDebit.toString()));
                     $('#tdCreditAmount').text(formatNumber(sumOfCredit.toString()));
@@ -1713,7 +1708,7 @@
 
                     });
 
-                    var balance = sumOfDebit.toFixed(2) - sumOfCredit.toFixed(2);
+                    var balance = sumOfDebit.toFixed(4) - sumOfCredit.toFixed(4);
 
                     $('#tdDebitAmount').text(formatNumber(sumOfDebit.toString()));
                     $('#tdCreditAmount').text(formatNumber(sumOfCredit.toString()));
@@ -1887,9 +1882,9 @@
             })
         });
 
-        function printBankLetterForRe(Id, transactionId, bankAccountId, AccountNumber) {
+        function printBankLetterFor(Id, transactionId, bankAccountId, AccountNumber) {
             debugger;
-            if (AccountNumber != null) {
+            if (AccountNumber != null && AccountNumber.trim() !== "") {
                 window.open('/Reports/printRecipientBankLetter/' + Id, "_blank");
             } else {
                 window.open(`/Reports/printBankLetterNew/${transactionId}?bankAccountId=${bankAccountId}`, "_blank");
@@ -1916,7 +1911,7 @@
                                                                                         <td>${formatNumber(item.Amount)}</td>
                                                                                         <td>
                                                                                             <button class="btn btn-success printBankLetter"
-                                                                                            onClick="printBankLetterForRe(
+                                                                                            onClick="printBankLetterFor(
                                                                                                 ${item.Id},${item.TransactionId}, ${item.BankAccountId},${item.AccountNumber}
                                                                                             )">
                                                                                             <i class="bi bi-printer"></i>

@@ -1248,8 +1248,8 @@ namespace Purchases.MyLogic
             result.ForEach(r =>
             {
                 r.transactionDateStr = r.transactionDate.HasValue ? sh.configDate(r.transactionDate.Value) : "";
-                r.credit = bankAccountCurrencyTypeId == 1 &&  r.documentTypeId == 5? r.credit * r.exchangeRate : r.credit;
-                r.debit = bankAccountCurrencyTypeId == 1 && r.documentTypeId == 5? r.debit * r.exchangeRate : r.debit;
+                r.credit = bankAccountCurrencyTypeId == 1 && r.documentTypeId == 5 ? r.credit * r.exchangeRate : r.credit;
+                r.debit = bankAccountCurrencyTypeId == 1 && r.documentTypeId == 5 ? r.debit * r.exchangeRate : r.debit;
             });
             return result;
         }
@@ -1342,7 +1342,7 @@ namespace Purchases.MyLogic
 
                     obj.Id = item1.AccountTreeId ?? 0;
                     obj.accTreeName = item1.AccountTree.AccName;
-                    obj.credint = item1.Credint;
+                    obj.credint = item1.Credint??0;
                     obj.credintPercent = (item1.Credint / 12) * monthsDiff;
                     obj.parentId = item;
                     //obj.actualExchange = RetrivedDataList.Where(x => x.BalanceId == item1.Id).Sum(x => x.Debit) - RetrivedDataList.Where(x => x.BalanceId == item1.Id).Sum(x => x.Credit);
@@ -1355,6 +1355,7 @@ namespace Purchases.MyLogic
                 }
 
                 objPrent.sumOfCredint = res.Sum(x => x.credint);
+                //objPrent.credintPercent = res.Sum(x => x.credint ?? 0 / 12) * monthsDiff;
                 objPrent.actualExchange = res.Sum(x => x.actualExchange);
                 objPrent.details = res;
                 // objPrent.details = res.Where(x=> x.credint > 0).ToList();

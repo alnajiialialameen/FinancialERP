@@ -45,7 +45,7 @@
         <EntityTypeShape EntityType="FinancialERP1Model.ReceiptType" Width="1.5" PointX="3" PointY="113" IsExpanded="true" />
         <EntityTypeShape EntityType="FinancialERP1Model.Recipient" Width="1.5" PointX="6" PointY="114.875" IsExpanded="true" />
         <EntityTypeShape EntityType="FinancialERP1Model.sysdiagram" Width="1.5" PointX="3" PointY="116.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="FinancialERP1Model.Transaction" Width="1.5" PointX="8.25" PointY="95.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="FinancialERP1Model.Transaction" Width="1.5" PointX="8.25" PointY="95.75" IsExpanded="false" />
         <EntityTypeShape EntityType="FinancialERP1Model.TransactionDetail" Width="1.5" PointX="21.75" PointY="87.125" IsExpanded="true" />
         <EntityTypeShape EntityType="FinancialERP1Model.TransactionRecipient" Width="1.5" PointX="21" PointY="98.75" IsExpanded="true" />
         <EntityTypeShape EntityType="FinancialERP1Model.Vat" Width="1.5" PointX="3" PointY="119.625" IsExpanded="true" />
@@ -137,7 +137,7 @@
         <EntityTypeShape EntityType="FinancialERP1Model.AspNetRole" Width="1.5" PointX="3" PointY="65.875" />
         <AssociationConnector Association="FinancialERP1Model.FK_dbo_AspNetUserRoles_dbo_AspNetRoles_RoleId" />
         <EntityTypeShape EntityType="FinancialERP1Model.CompanyInfo" Width="1.5" PointX="0.75" PointY="101.25" />
-        <EntityTypeShape EntityType="FinancialERP1Model.UserWorkDetail" Width="1.5" PointX="12" PointY="97.125" />
+        <EntityTypeShape EntityType="FinancialERP1Model.UserWorkDetail" Width="1.5" PointX="11.375" PointY="97.125" />
         <AssociationConnector Association="FinancialERP1Model.FK_Transaction_CompanyInfo" />
         <AssociationConnector Association="FinancialERP1Model.FK_UserWorkDetail_CompanyInfo" />
         <AssociationConnector Association="FinancialERP1Model.FK_UserWorkDetail_FinancialCycle" />
