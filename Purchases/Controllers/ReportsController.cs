@@ -1416,5 +1416,48 @@ namespace Purchases.Controllers
             
             return Json(new { amount = amount, text = txtSumOfBous }, JsonRequestBehavior.AllowGet);        
         }
+
+
+        public ActionResult printOpeningBalancesData()
+        {
+            try
+            {
+                var userId = User.Identity.GetUserId();
+
+                int? financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+                string financialCycleYear = sh.GetUserCurrentFinancialCycleYear(userId);
+
+                var data = db.OpeningBalanceDetails
+                    .Where(q => q.OpeningBalance.FinancialCycleId == financialCycleId)
+                    .Select(ob => new OpeningBalanceVM
+                    {
+                        Id = ob.Id,
+                        AccTreeId = ob.AccTreeId ?? 0,
+                        AccNature = ob.AccountTree.AccountNature.Name,
+                        AccTreeName = ob.AccountTree.AccName,
+                        Credit = ob.Credit,
+                        Debit = ob.Debit,
+                        Diff = Math.Abs((ob.Debit ?? 0) - (ob.Credit ?? 0)),
+                        FinancialCycle = financialCycleYear,
+                        FinancialCycleId = financialCycleId
+                    })
+                    .Where(q => q.Diff > 0)
+                    .ToList();
+
+                return View(data);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Message = "حدث خطأ أثناء جلب البيانات",
+                    Title = "خطأ",
+                    Status = "error",
+                    Exception = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
     }
 }

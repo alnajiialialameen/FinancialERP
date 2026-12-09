@@ -1,0 +1,76 @@
+﻿@model IEnumerable<Purchases.Models.ViewModel.OpeningBalanceVM>
+
+@{
+    ViewBag.Title = "الارصدة الافتتاحية";
+    Layout = "~/Views/Shared/_LayoutPrint.cshtml";
+}
+
+<section class="invoiceCupps">
+    <div class="invoice-Cupps-header">
+        <div class="image-L">
+            <img src="~/Temp/Image/WhiteLogo.png" height="100" />
+        </div>
+
+        <div class="text-center text-word">
+            <h6>شركة مطارات السودان المحدودة</h6>
+            <h6>الادارة العامة للشؤون المالية والمحاسبية</h6>
+            <h6>إدارة الحسابات</h6>
+        </div>
+
+        <div>
+            <img src="~/Temp/Image/WhiteLogo.png" class="image-R" height="100" />
+        </div>
+    </div>
+
+    <div class="invoice-Cupps-Body" dir="rtl">
+        <h2 class="text-center"><u> الارصدة الافتتاحية للعام المالي @Model.FirstOrDefault().FinancialCycle م</u></h2>
+        <div class="arline-header">
+            <div class="row">
+                <div class="col-md-12 text-right">
+                    <label class="text-right">التاريخ: @DateTime.Now.ToShortDateString()</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center invoice-Cupps-details" dir="rtl" style="width:100%;margin-bottom:40px;">
+        <table class="cupps-table-header" >
+           <thead>
+               <tr>
+                   <th>
+                       #
+                   </th>
+                   <th>
+                       اسم البند
+                   </th>
+                   <th>
+                       الدائن
+                   </th>
+                   <th>
+                       المدين
+                   </th>
+               </tr>
+           </thead>
+           <tbody id="myTBodey">
+               @{
+                   foreach (var item in Model.ToList())
+                   {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td class="text-right" style="padding-right:20px;">@item.AccTreeName</td>
+                            <td class="numberFormat">@item.Credit</td>
+                            <td class="numberFormat">@item.Debit</td>
+                        </tr>
+                   }
+               }
+
+               <tr class="footer">
+                   <th colspan="2">  اجمالي المبلغ :</th>
+                   <th colspan="2" class="numberFormat">@Model.Sum(q=> q.Credit)</th>
+                   <th colspan="2" class="numberFormat">@Model.Sum(q=> q.Debit)</th>
+               </tr>
+
+           </tbody>
+        </table>
+    </div>
+</section>

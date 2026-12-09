@@ -12,6 +12,7 @@ namespace Purchases.Models.ViewModel
         public int AccTreeId { get; set; }
         public int? AccPrentId { get; set; }
         public string AccPrentName { get; set; }
+        public string AccNature { get; set; }
         public decimal? Debit { get; set; }
         public decimal? Credit { get; set; }
         public decimal? Diff { get; set; }

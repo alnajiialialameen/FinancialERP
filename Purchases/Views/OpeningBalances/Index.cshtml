@@ -9,7 +9,7 @@
         <h3>
             الارصدة الافتتاحية
         </h3>
-
+        <a href="@Url.Action("printOpeningBalancesData", "Reports")" target="_blank" class="btn btn-outline-info">عرض التقرير</a>
         <ol class="breadcrumb">
             <li>
                 <a class="text-decoration-none text-black" href="@Url.Action("Index", "Home")">
@@ -25,13 +25,7 @@
 
     <section class="container-fluid">
         <div class="row">
-            <div class="form-group">
-                <label for="name">اسم البنك</label>
-                <div class="input-group">
-                    <i class="bi bi-book"></i>
-                    <select class="form-control list accBankId" name="accBankId" id="accBankId" style="width:20%"></select>
-                </div>
-            </div>
+            <label for="financialCycleId" id="financialCycleId" class="d-none">@ViewBag.financialCycleId</label>
             <table id="tbx" class="table table-bordered table-hover"></table>
         </div><!-- /.row -->
     </section>
@@ -148,9 +142,10 @@
 @section scripts{
 
     <script>
+        var dataTable;
         $(document).ready(function () {
-            select2list("#acc-tree", "/Shared/getAccTrees", "الحساب");
-            select2list("#accBankId", "/Shared/getAllBanks", "اسم البنك");
+            //select2list("#acc-tree", "/Shared/getAccTrees", "الحساب");
+            //select2list("#accBankId", "/Shared/getAllBanks", "اسم البنك");
 
             loadData();
         });
@@ -259,7 +254,7 @@
             });
         }
 
-        function SetOpenBalance(data) {
+        function SetOpenBalanceOld(data) {
             console.clear();
             console.log(data);
 
@@ -293,6 +288,7 @@
                 loadData(bankId);
             }
         });
+        // 0 = الصف فاضي (يفضل فوق) ، 1 = فيه قيمة (ينزل تحت)
 
         function loadData(bankId) {
             if ($.fn.DataTable.isDataTable('#tbx')) {
@@ -300,82 +296,138 @@
             }
 
             dataTable = $('#tbx').DataTable({
+                order: [[3, 'asc'], [4, 'asc']],
                 "language": {
                     "lengthMenu": "عرض _MENU_ سجل في الصفحة",
                     "search": "بحث"
                 },
                 ajax: {
-                    url: '/OpeningBalances/LoadData?bankId=' + bankId,
+                    url: '/OpeningBalances/LoadData',
                     dataSrc: ''
                 },
                 columns: [
                     {
-                        "title": "",
-                        "data": "AccPrentId",
-                        "orderable": false,
-                        "render": function (data) {
-                            return '<a class="btn btn-info btnOpeningBalancesDetails" href="#"><i class="bi bi-info"></i></a>';
-                        }
-                    },
-                    {
                         "title": "# ",
-                        "data": "AccPrentId"
+                        "data": "AccTreeId"
                     },
                     {
                         "title": "اسم الحساب",
-                        "data": "AccPrentName"
+                        "data": "AccTreeName"
                     },
                     {
-                        "title": "دائن",
-                        "data": "Credit",
-                        "render": function (data, type, row) {
-                            return formatNumber(data.toString());
-                        }
+                        "title": "طبيعة الحساب",
+                        "data": "AccNature"
                     },
                     {
-                        "title": "مدين",
+                        "title": "الرصيد مدين",
                         "data": "Debit",
                         "render": function (data, type, row) {
-                            return formatNumber(data.toString());
+                            if (type !== 'display') return data;
+                            return `<input type="number" step="0.0001" class="form-control balance-input" data-field="debit" placeholder="مدين" value="${data ?? ''}" />`;
                         }
                     },
                     {
-                        "title": "الفرق",
-                        "data": "Diff",
+                        "title": "الرصيد دائن",
+                        "data": "Credit",
                         "render": function (data, type, row) {
-                            return formatNumber(data.toString());
+                            if (type !== 'display') return data;
+                            return `<input type="number" step="0.0001" class="form-control balance-input" data-field="credit" placeholder="دائن" value="${data ?? ''}" />`;
                         }
                     },
                     {
-                        "title": "السنة المالية",
-                        "data": "FinancialCycle"
-                    },
-                    {
-                        "title": "<i class='fa fa-cog'></i>",
+                        "title": "<i class='bi bi-gear'></i>",
                         "data": null,
                         "width": "10%",
                         "orderable": false,
                         "render": function (data) {
                             return `
-                                         <button type="button" class="btn btn-success" onclick='SetOpenBalance(${JSON.stringify(data)})'>
-                                            <i class="bi bi-plus"></i> تنفيذ
-                                        </button>
-                            `;
-
-                            //return `<div class="btn-group">
-                            //                             <button type="button" class="btn btn-default" data-toggle="dropdown">
-                            //                                   <i class="fa fa-ellipsis-v"></i>
-                            //                                </button>
-                            //                                <div class="dropdown-menu btn-threePoint">
-                            //                                   <button type="button" class="btn-default dropdown-item" onclick='SetOpenBalance(${JSON.stringify(data)})'>
-                            //                                      <i class="fa fa-plus"></i> تنفيذ
-                            //                                  </button>
-                            //                                </div>
-                            //                            </div>`;
+                                                     <button type="button" class="btn btn-success btn-set-balance">
+                                                        <i class="bi bi-plus"></i> تنفيذ
+                                                    </button>
+                                        `;
                         }
+                    },
+                    {
+                        data: null,
+                        visible: false,
+                        searchable: false,
+                        orderDataType: 'has-value',
+                        type: 'num',
+                        defaultContent: ''
                     }
 
                 ]
+            });
+
+        }
+
+        $('#tbx').on('change', '.balance-input', function () {
+            var tr = $(this).closest('tr');
+            var rowData = dataTable.row(tr).data();          // نفس الأوبجكت المخزّن في الجدول
+            var field = $(this).data('field');           // debit أو credit
+            var val = parseFloat($(this).val());
+
+            console.log(val);
+            rowData[field] = isNaN(val) ? 0 : val;
+
+            // مدين أو دائن، مش الاتنين: لو دخل في واحد نصفّر التاني
+            var other = field === 'debit' ? 'credit' : 'debit';
+            if (rowData[field] > 0) {
+                rowData[other] = 0;
+                tr.find('.balance-input[data-field="' + other + '"]').val(0);
+            }
+        });
+
+        $('#tbx').on('click', '.btn-set-balance', function () {
+            var rowData = dataTable.row($(this).closest('tr')).data();
+            SetOpenBalance(rowData);
+        });
+
+        function SetOpenBalance(row) {
+            var financialCycleId = $('#financialCycleId').text(); // أو أي طريقة للحصول على الـ Id
+            var data = {
+                Id: row.id,          // غيّر لاسم الحقل عندك
+                FinancialCycleId: parseInt(financialCycleId),          // غيّر لاسم الحقل عندك
+                AccTreeId: row.AccTreeId,
+                Note: "الرصيد الافتتاحي للعام 2020 البند كده", // غيّر لاسم الحقل عندك
+                debit: row.debit || 0,
+                credit: row.credit || 0
+            };
+            console.clear();
+            console.log(data);
+
+            $.ajax({
+                url: "/OpeningBalances/Create",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                dataType: "json",
+                success: function (response) {
+                    toastr[response.Status](response.Message, response.Title);
+                },
+                error: function (xhr, status, error) {
+                    toastr.error("حصل خطأ: " + error);
+                }
+            });
+        }
+
+        function SetOpenBalanceOl(row, amount) {
+            $.ajax({
+                url: "/OpeningBalances/Create",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    accountId: row.id,       // غيّر لاسم الحقل عندك
+                    amount: amount
+                }),
+                dataType: "json",
+                success: function (response) {
+                    if (response.success) toastr.success("تم الحفظ بنجاح");
+                    else toastr.warning(response.message || "لم يتم الحفظ");
+                },
+                error: function (xhr, status, error) {
+                    toastr.error("حصل خطأ: " + error);
+                }
             });
         }
 
@@ -398,13 +450,13 @@
             if (children && children.length > 0) {
                 $.each(children, function (i, child) {
                     var row = `
-                        <tr>
-                            <td>${child.AccTreeId}</td>
-                            <td>${child.AccTreeName}</td>
-                            <td>${formatNumber(child.Credit.toString())}</td>
-                            <td>${formatNumber(child.Debit.toString())}</td>
-                            <td>${formatNumber(child.Diff.toString())}</td>
-                        </tr>`;
+                                    <tr>
+                                        <td>${child.AccTreeId}</td>
+                                        <td>${child.AccTreeName}</td>
+                                        <td>${formatNumber(child.Credit.toString())}</td>
+                                        <td>${formatNumber(child.Debit.toString())}</td>
+                                        <td>${formatNumber(child.Diff.toString())}</td>
+                                    </tr>`;
                     tbody.append(row);
                 });
             } else {

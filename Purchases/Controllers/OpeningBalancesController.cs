@@ -15,9 +15,14 @@ namespace Purchases.Controllers
     public class OpeningBalancesController : Controller
     {
         Entities db = new Entities();
+        SharedClass sh = new SharedClass();
         // GET: OpeningBalances
         public ActionResult Index()
         {
+            var userId = User.Identity.GetUserId();
+            var financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+
+            ViewBag.financialCycleId = financialCycleId;
             return View();
         }
 
@@ -329,24 +334,18 @@ namespace Purchases.Controllers
             }
 
             var userId = User.Identity.GetUserId();
-            var currentCycle = db.FinancialCycles.FirstOrDefault(q => q.CurrentYear == true);
-            if (currentCycle == null)
-            {
-                return Json(new { Message = "لا يوجد سنة مالية حالية", Title = "خطأ", Status = "error" }, JsonRequestBehavior.AllowGet);
-            }
-
-            int currentYearId = currentCycle.Id;
-
+            var financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+        
             // الحصول على OpeningBalance الحالي أو إنشاء جديد
             var ob = db.OpeningBalances
                        .Include(q => q.OpeningBalanceDetails)
-                       .FirstOrDefault(q => q.FinancialCycleId == currentYearId);
+                       .FirstOrDefault(q => q.FinancialCycleId == financialCycleId);
 
             if (ob == null)
             {
                 ob = new OpeningBalance
                 {
-                    FinancialCycleId = currentYearId,
+                    FinancialCycleId = financialCycleId,
                     CreatedBy = userId,
                     CreationDate = DateTime.Now,
                     OpeningBalanceDetails = new List<OpeningBalanceDetail>()
@@ -384,10 +383,10 @@ namespace Purchases.Controllers
 
             db.SaveChanges();
 
-            return Json(new { Message = "تمت عملية الإضافة بنجاح", Title = "عملية الإضافة", Status = "success" }, JsonRequestBehavior.AllowGet);
+            return Json(new { Message = "تمت عملية الحفظ بنجاح", Title = "عملية الحفظ", Status = "success" }, JsonRequestBehavior.AllowGet);
         }
 
-        public ActionResult LoadData(int? bankId)
+        public ActionResult LoadData111(int? bankId)
         {
             try
             {
@@ -505,6 +504,78 @@ namespace Purchases.Controllers
                 }
 
                 result = result.Where(q => q.Children.Any(c => c.Diff != 0)).ToList();
+                return Json(result.OrderBy(r => r.AccPrentId).ToList(), JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Message = "حدث خطأ أثناء جلب البيانات",
+                    Title = "خطأ",
+                    Status = "error",
+                    Exception = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        public ActionResult LoadData(int? bankId)
+        {
+            try
+            {
+                var shClass = new SharedClass();
+                var tree = new TreeClass();
+                var userId = User.Identity.GetUserId();
+
+                int? financialCycleId = shClass.GetUserCurrentFinancialCycleId(userId);
+                string financialCycleYear = shClass.GetUserCurrentFinancialCycleYear(userId);
+
+                var AccountTreesIdsForCapitalismAccounts = tree.getAllItemsByParentId(172); // الرسمالية - Principle Accounts
+                var AccountTreesIdsListForCreditorsAccounts = tree.getAllItemsByParentId(10); // الدائنون - Principle Accounts
+                var AccountTreesIdsListForDebtorsAccounts = tree.getAllItemsByParentId(9); // المدينون - Liabilities
+
+                // 🔹 تحميل الشجرة وكل الحسابات
+                var accountTrees = db.AccountTrees.Where(q => 
+                                                                                    db.AccountSubs.Any(sub => sub.AccTreeId == q.Id) // accounts that have subs
+                                                                                     &&(AccountTreesIdsForCapitalismAccounts.Contains(q.Id)
+                                                                                     || AccountTreesIdsListForCreditorsAccounts.Contains(q.Id)
+                                                                                     || AccountTreesIdsListForDebtorsAccounts.Contains(q.Id))).ToList();
+                
+                var result = new List<OpeningBalanceVM>();
+
+                foreach (var acc in accountTrees)
+                {
+                    result.Add(new OpeningBalanceVM
+                    {
+                        AccTreeId = acc.Id,
+                        AccTreeName = acc.AccName,
+                        AccNature = acc.AccountNature.Name,
+                        Debit = 0,
+                        Credit = 0,
+                        FinancialCycle = financialCycleYear,
+                        FinancialCycleId = financialCycleId,
+                        Diff = 0
+                    });
+                }
+
+                var openingBalanceList = db.OpeningBalanceDetails
+                    .Include(q => q.AccountTree)
+                    .Include(q => q.OpeningBalance)
+                    .Where(q => q.OpeningBalance.FinancialCycleId == financialCycleId)
+                    .ToList();
+
+                foreach (var ob in openingBalanceList)
+                {
+                    var existingAccount = result.FirstOrDefault(r => r.AccTreeId == ob.AccTreeId);
+                    if (existingAccount != null)
+                    {
+                        existingAccount.Debit = ob.Debit;
+                        existingAccount.Credit = ob.Credit;
+                        existingAccount.Diff = Math.Abs((ob.Debit ?? 0) - (ob.Credit ?? 0));
+                    }
+                }
+
+                    //result = result.Where(q => q.Children.Any(c => c.Diff != 0)).ToList();
                 return Json(result.OrderBy(r => r.AccPrentId).ToList(), JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
