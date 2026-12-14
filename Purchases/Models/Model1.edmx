@@ -224,6 +224,7 @@
           <Property Name="CreationDate" Type="datetime" />
           <Property Name="UpdatedBy" Type="nvarchar" MaxLength="128" />
           <Property Name="UpdatingDate" Type="datetime" />
+          <Property Name="FinancialStatementNoteId" Type="int" />
         </EntityType>
         <EntityType Name="AccountSubCategory">
           <Key>
@@ -509,6 +510,14 @@
           <Property Name="AccTreeId" Type="int" />
           <Property Name="ParentId" Type="int" />
           <Property Name="FinancialCycleId" Type="int" />
+        </EntityType>
+        <EntityType Name="FinancialStatementNote">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ReportTitle" Type="nvarchar" MaxLength="150" />
+          <Property Name="NotNumber" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <EntityType Name="OpeningBalance">
           <Key>
@@ -971,6 +980,18 @@
             </Principal>
             <Dependent Role="AccountSub">
               <PropertyRef Name="UpdatedBy" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_AccountSub_FinancialStatementNote">
+          <End Role="FinancialStatementNote" Type="Self.FinancialStatementNote" Multiplicity="0..1" />
+          <End Role="AccountSub" Type="Self.AccountSub" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="FinancialStatementNote">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="AccountSub">
+              <PropertyRef Name="FinancialStatementNoteId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -3175,6 +3196,7 @@
           <EntitySet Name="EmployeePettyCashCustody" EntityType="Self.EmployeePettyCashCustody" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FinancialCycle" EntityType="Self.FinancialCycle" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FinancialCycleAccountTree" EntityType="Self.FinancialCycleAccountTree" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="FinancialStatementNote" EntityType="Self.FinancialStatementNote" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OpeningBalance" EntityType="Self.OpeningBalance" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OpeningBalanceDetail" EntityType="Self.OpeningBalanceDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PrintCheck" EntityType="Self.PrintCheck" Schema="dbo" store:Type="Tables" />
@@ -3230,6 +3252,10 @@
           </AssociationSet>
           <AssociationSet Name="FK_AccountSub_AspNetUsers1" Association="Self.FK_AccountSub_AspNetUsers1">
             <End Role="AspNetUsers" EntitySet="AspNetUsers" />
+            <End Role="AccountSub" EntitySet="AccountSub" />
+          </AssociationSet>
+          <AssociationSet Name="FK_AccountSub_FinancialStatementNote" Association="Self.FK_AccountSub_FinancialStatementNote">
+            <End Role="FinancialStatementNote" EntitySet="FinancialStatementNote" />
             <End Role="AccountSub" EntitySet="AccountSub" />
           </AssociationSet>
           <AssociationSet Name="FK_AccountSubCategory_AspNetUsers" Association="Self.FK_AccountSubCategory_AspNetUsers">
@@ -4237,6 +4263,8 @@
           <NavigationProperty Name="BankAccounts" Relationship="Self.FK_BankAccount_AccountSub" FromRole="AccountSub" ToRole="BankAccount" />
           <NavigationProperty Name="AspNetUser" Relationship="FinancialERP1Model.FK_AccountSub_AspNetUsers" FromRole="AccountSub" ToRole="AspNetUser" />
           <NavigationProperty Name="AspNetUser1" Relationship="FinancialERP1Model.FK_AccountSub_AspNetUsers1" FromRole="AccountSub" ToRole="AspNetUser" />
+          <Property Name="FinancialStatementNoteId" Type="Int32" />
+          <NavigationProperty Name="FinancialStatementNote" Relationship="FinancialERP1Model.FK_AccountSub_FinancialStatementNote" FromRole="AccountSub" ToRole="FinancialStatementNote" />
         </EntityType>
         <EntityType Name="AccountSubCategory">
           <Key>
@@ -6703,6 +6731,11 @@
             <End Role="AccountTree" EntitySet="AccountTrees" />
             <End Role="AccountTreeHrDeduction" EntitySet="AccountTreeHrDeductions" />
           </AssociationSet>
+          <EntitySet Name="FinancialStatementNotes" EntityType="FinancialERP1Model.FinancialStatementNote" />
+          <AssociationSet Name="FK_AccountSub_FinancialStatementNote" Association="FinancialERP1Model.FK_AccountSub_FinancialStatementNote">
+            <End Role="FinancialStatementNote" EntitySet="FinancialStatementNotes" />
+            <End Role="AccountSub" EntitySet="AccountSubs" />
+          </AssociationSet>
         </EntityContainer>
         <EntityType Name="AspNetRole">
           <Key>
@@ -8271,6 +8304,27 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="FinancialStatementNote">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ReportTitle" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="NotNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="AccountSubs" Relationship="FinancialERP1Model.FK_AccountSub_FinancialStatementNote" FromRole="FinancialStatementNote" ToRole="AccountSub" />
+        </EntityType>
+        <Association Name="FK_AccountSub_FinancialStatementNote">
+          <End Type="FinancialERP1Model.FinancialStatementNote" Role="FinancialStatementNote" Multiplicity="0..1" />
+          <End Type="FinancialERP1Model.AccountSub" Role="AccountSub" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="FinancialStatementNote">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="AccountSub">
+              <PropertyRef Name="FinancialStatementNoteId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8503,6 +8557,7 @@
           <EntitySetMapping Name="AccountSubs">
             <EntityTypeMapping TypeName="FinancialERP1Model.AccountSub">
               <MappingFragment StoreEntitySet="AccountSub">
+                <ScalarProperty Name="FinancialStatementNoteId" ColumnName="FinancialStatementNoteId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="AccTreeId" ColumnName="AccTreeId" />
                 <ScalarProperty Name="AccCategoryId" ColumnName="AccCategoryId" />
@@ -9208,6 +9263,15 @@
               <MappingFragment StoreEntitySet="AccountTreeHrDeduction">
                 <ScalarProperty Name="DeductionIds" ColumnName="DeductionIds" />
                 <ScalarProperty Name="AccTreeId" ColumnName="AccTreeId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="FinancialStatementNotes">
+            <EntityTypeMapping TypeName="FinancialERP1Model.FinancialStatementNote">
+              <MappingFragment StoreEntitySet="FinancialStatementNote">
+                <ScalarProperty Name="NotNumber" ColumnName="NotNumber" />
+                <ScalarProperty Name="ReportTitle" ColumnName="ReportTitle" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

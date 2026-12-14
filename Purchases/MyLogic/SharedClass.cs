@@ -95,6 +95,16 @@ namespace Purchases.MyLogic
             return data;
         }
 
+        public List<DDListObj> GetFinancialStatementNotes()
+        {
+            var data = db.FinancialStatementNotes
+                        .Select(p => new DDListObj() { id = p.Id, text = p.ReportTitle })
+                        //.Where(f => f.text.Contains(q))
+                        .ToList();
+
+            return data;
+        }
+
         public List<DDListObj> GetAccTreesAll(string q)
         {
             var data = db.AccountTrees

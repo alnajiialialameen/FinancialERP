@@ -533,14 +533,21 @@ namespace Purchases.Controllers
                 var AccountTreesIdsForCapitalismAccounts = tree.getAllItemsByParentId(172); // الرسمالية - Principle Accounts
                 var AccountTreesIdsListForCreditorsAccounts = tree.getAllItemsByParentId(10); // الدائنون - Principle Accounts
                 var AccountTreesIdsListForDebtorsAccounts = tree.getAllItemsByParentId(9); // المدينون - Liabilities
+                var AccountTreesIdsListForBanksAccounts = tree.getAllItemsByParentId(7); // البنوك - Banks
+                var AccountTreesIdsListForInventoryAccounts = tree.getAllItemsByParentId(8); // المخزون - Inventory
 
-                // 🔹 تحميل الشجرة وكل الحسابات
-                var accountTrees = db.AccountTrees.Where(q => 
-                                                                                    db.AccountSubs.Any(sub => sub.AccTreeId == q.Id) // accounts that have subs
-                                                                                     &&(AccountTreesIdsForCapitalismAccounts.Contains(q.Id)
-                                                                                     || AccountTreesIdsListForCreditorsAccounts.Contains(q.Id)
-                                                                                     || AccountTreesIdsListForDebtorsAccounts.Contains(q.Id))).ToList();
-                
+
+                //// 🔹 تحميل الشجرة وكل الحسابات
+                //var accountTrees = db.AccountTrees.Where(q => 
+                //                                                                    db.AccountSubs.Any(sub => sub.AccTreeId == q.Id) // accounts that have subs
+                //                                                                     &&(AccountTreesIdsForCapitalismAccounts.Contains(q.Id)
+                //                                                                     || AccountTreesIdsListForCreditorsAccounts.Contains(q.Id)
+                //                                                                     || AccountTreesIdsListForBanksAccounts.Contains(q.Id)
+                //                                                                     || AccountTreesIdsListForDebtorsAccounts.Contains(q.Id)
+                //                                                                     || AccountTreesIdsListForInventoryAccounts.Contains(q.Id))).ToList();
+
+
+                var accountTrees = db.AccountTrees.Where(q=> q.AccountSubs.Any()).AsNoTracking().ToList();
                 var result = new List<OpeningBalanceVM>();
 
                 foreach (var acc in accountTrees)

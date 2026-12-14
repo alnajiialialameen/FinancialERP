@@ -27,6 +27,7 @@ namespace Purchases.Models
         public Nullable<System.DateTime> CreationDate { get; set; }
         public string UpdatedBy { get; set; }
         public Nullable<System.DateTime> UpdatingDate { get; set; }
+        public Nullable<int> FinancialStatementNoteId { get; set; }
     
         public virtual AccountSubCategory AccountSubCategory { get; set; }
         public virtual AccountTree AccountTree { get; set; }
@@ -34,5 +35,6 @@ namespace Purchases.Models
         public virtual ICollection<BankAccount> BankAccounts { get; set; }
         public virtual AspNetUser AspNetUser { get; set; }
         public virtual AspNetUser AspNetUser1 { get; set; }
+        public virtual FinancialStatementNote FinancialStatementNote { get; set; }
     }
 }

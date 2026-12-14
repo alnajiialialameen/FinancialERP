@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "عناوين البنود";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section content{
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+
+        <section class="d-flex flex-row justify-content-between align-items-center my-3">
+            <h3>@ViewBag.Title</h3>
+
+            <ol class="breadcrumb">
+                <li>
+                    <a class="text-decoration-none text-black" href="@Url.Action("Index", "Home")">
+                        <i class="bi bi-house-fill"></i>
+                        النظام المحاسبي >
+                    </a>
+                </li>
+                <li class="active">@ViewBag.Title</li>
+            </ol>
+        </section>
+
+        <section class="container-fluid">
+            <div class="d-flex flex-row justify-content-between align-items-center mb-3">
+
+                <div class="w-25">
+                    <label for="FinancialStatementNoteId">العناوين</label>
+                    <select id="FinancialStatementNoteId" name="FinancialStatementNoteId" class="form-select-sm" style="width: 300px;"></select>
+                </div>
+                <div class="w-25">
+                    <label for="accSubId">البند المحاسبي</label>
+                    <select id="accSubId" name="accSubId" class="form-select-sm" style="width: 300px;"></select>
+                </div>
+
+                <button type="button" id="btnSave" class="btn btn-success float-start mb-3 btnSave">
+                    <i class="bi bi-plus-lg"></i>
+                    إضافة
+                </button>
+            </div>
+
+            <div class="my-4">
+                <table id="tbx" class="table table-bordered table-hover"></table>
+            </div>
+        </section>
+    </div>
+}
+
+
+@section scripts{
+    <script>
+
+        $(document).ready(function () {
+            $.get('/Shared/GetFinancialStatementNotes', function (data) {
+
+                var select = $('#FinancialStatementNoteId');
+
+                select.empty();
+                select.append('<option value="">اختر عنوان</option>');
+
+                $.each(data, function (index, item) {
+                    select.append(
+                        $('<option>', {
+                            value: item.id,
+                            text: item.text
+                        })
+                    );
+                });
+
+                select.trigger('change');
+            });
+
+            $.get('/Shared/GetAccSubs', function (data) {
+
+                var select = $('#accSubId');
+
+                select.empty();
+                select.append('<option value="">اختر بند</option>');
+
+                $.each(data, function (index, item) {
+                    select.append(
+                        $('<option>', {
+                            value: item.id,
+                            text: item.text
+                        })
+                    );
+                });
+
+                select.trigger('change');
+            });
+
+            $('#FinancialStatementNoteId').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'اختر بند',
+                allowClear: true,
+            });
+
+            $('#accSubId').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'اختر بند',
+                allowClear: true,
+            });
+        });
+
+        var accountsTable = $('#tbx').DataTable({
+            processing: true,
+            serverSide: false,
+            ajax: {
+                url: '/AccountSubs/LoadData',
+                type: 'GET',
+                dataSrc: function (json) {
+                    var rows = json.data ?? json;
+                    return rows;
+                }
+            },
+            columns: [
+                {
+                    title: '#',
+                    data: 'Id',
+                },
+                {
+                    title: 'اسم البند',
+                    data: 'AccName'
+                },
+                {
+                    title: 'الحساب الاب',
+                    data: 'AccParentName'
+                },
+                {
+                    title: 'طبيعة الحساب',
+                    data: 'AccountNature'
+                },
+                {
+                    title: 'عنوان التقرير',
+                    data: 'ReportTitle',
+                    defaultContent: ''
+                },
+
+                // Hidden columns
+                {
+                    data: 'Id',
+                    visible: false
+                },
+                {
+                    data: 'AccTreeId',
+                    visible: false
+                },
+                {
+                    data: 'AccParent',
+                    visible: false
+                },
+                {
+                    data: 'FinancialStatementNoteId',
+                    visible: false
+                }
+            ],
+            columnDefs: [
+                {
+                    targets: 0,
+                    className: 'text-center'
+                }
+            ],
+            order: []
+        });
+
+        $('#tbx tbody').on('click', 'tr', function (e) {
+
+            // تجاهل الضغط على عناصر تفاعلية أخرى (ضفت label و textarea، وأي عنصر جواهم)
+            if ($(e.target).closest('input, button, a, select, textarea, label, i').length)
+                return;
+
+            var checkbox = $(this).find('.account-checkbox');
+            if (!checkbox.length) return;
+
+            // trigger('click') بدل prop + trigger('change'):
+            // المتصفح نفسه بيقلب الحالة ويطلق change تلقائياً
+            checkbox.trigger('click');
+        });
+
+        $('#btnSave').on('click', function () {
+            var financialStatementNoteId = $('#FinancialStatementNoteId').val();
+            var accSubId = $('#accSubId').val();
+
+            $.ajax({
+                url: `/AccountSubs/Update?accSubId=${accSubId}&FinancialStatementNoteId=${financialStatementNoteId}`,
+                type: 'POST',
+                traditional: true, // مهم عشان الـ List<int> تتبعت صح لـ MVC
+                success: function (res) {
+                    toastr[res.Status](res.Message, res.Title);
+                    if (res.Status === 'success') {
+                        accountsTable.ajax.reload();
+                    }
+                },
+                error: function () {
+                    toastr[res.Status](res.Message, res.Title);
+                }
+            });
+        });
+
+    </script>
+}
+

@@ -207,6 +207,7 @@
     <Compile Include="Controllers\RecipientBankInfoController.cs" />
     <Compile Include="Controllers\RecipientsController.cs" />
     <Compile Include="Controllers\SharedController.cs" />
+    <Compile Include="Controllers\AccountSubsController.cs" />
     <Compile Include="Models\AccountFinal.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -307,6 +308,9 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\FinancialCycleAccountTree.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\FinancialStatementNote.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\GeneralCondition.cs">
@@ -840,12 +844,14 @@
     <Content Include="Views\Reports\BankBalanceReport.cshtml" />
     <Content Include="Views\Reports\printBankBalance.cshtml" />
     <Content Include="Views\Reports\printOpeningBalancesData.cshtml" />
+    <Content Include="Views\AccountSubs\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="InvoiceImage\" />
     <Folder Include="OrderImage\" />
     <Folder Include="Views\DeleteTransactions\" />
+    <Folder Include="Views\StatementNotes\" />
     <Folder Include="webfonts\" />
   </ItemGroup>
   <ItemGroup>

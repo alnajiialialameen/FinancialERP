@@ -1098,16 +1098,18 @@
             // إذا كان هناك جزء صحيح، أضف له الفواصل
             integerPart = integerPart.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-            // إذا كان هناك جزء عشري، أضف له الفواصل
-            if (decimalPart) {
-                // var roundedDecimal = parseFloat(decimalPart).toFixed(2); // تقريب إلى خانتين عشريتين
-                var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(4)).split('.')[1];
-                // roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-                roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-                return integerPart + '.' + roundedDecimal;
-            }
+            //// إذا كان هناك جزء عشري، أضف له الفواصل
+            //if (decimalPart) {
+            //    // var roundedDecimal = parseFloat(decimalPart).toFixed(2); // تقريب إلى خانتين عشريتين
+            //    var roundedDecimal = (parseFloat('0.' + decimalPart).toFixed(4)).split('.')[1];
+            //    // roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            //    roundedDecimal = roundedDecimal.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            //    return integerPart + '.' + roundedDecimal;
+            //}
 
-            return integerPart;
+            //return integerPart;
+
+            return decimalPart ? integerPart + '.' + decimalPart : integerPart;
         }
 
         function loadNotifications() {

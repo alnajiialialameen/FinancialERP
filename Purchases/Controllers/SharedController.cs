@@ -1,18 +1,13 @@
 ﻿using FuzzySharp;
 using Microsoft.AspNet.Identity;
-using PagedList;
 using Purchases.CurencyOperation;
 using Purchases.Models;
-using Purchases.Models.ViewModal;
 using Purchases.Models.ViewModel;
 using Purchases.MyLogic;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
 using System.Web.Mvc;
 
 namespace Purchases.Controllers
@@ -49,10 +44,31 @@ namespace Purchases.Controllers
             return Json(data, JsonRequestBehavior.AllowGet);
         }
 
+        public ActionResult GetAccSubs()
+        {
+            var data = db.AccountSubs.AsNoTracking()
+                           .Where(q => q.AccountTree.IsActive == true)
+                           .Select(q => new DDListObj
+                           {
+                               id = q.Id,
+                               text = q.AccountTree.AccName,
+                           })
+                           .ToList();
+
+            return Json(data, JsonRequestBehavior.AllowGet);
+        }
+
         // جلب جميع الحسابات في الشجرة
         public ActionResult getAccTreesAll(string q)
         {
             var data = obj.GetAccTreesAll(q);
+            return Json(data, JsonRequestBehavior.AllowGet);
+        }
+
+        public ActionResult GetFinancialStatementNotes()
+        {
+            var data = obj.GetFinancialStatementNotes();
+
             return Json(data, JsonRequestBehavior.AllowGet);
         }
 
@@ -402,7 +418,7 @@ namespace Purchases.Controllers
 
                 // اذا العملية هي تحويل بنكى والبنكين بي نفس العملة مفترض يكون سعر الصرف 1 غير كده مفترض اجلبه من اسعار الصرف
                 // اما اذا كان عملية عادية وليست تحويل بنكي يبقى يجيبه عادي
-                if(firstObj.documentTypeId == 5) // تحويل بنكي
+                if (firstObj.documentTypeId == 5) // تحويل بنكي
                 {
                     int? FirstBankAccountCurrencyType = null;
                     int? SecondBankAccountCurrencyType = null;
@@ -424,7 +440,7 @@ namespace Purchases.Controllers
                         modal.ForEach(q => q.exchangeRate = 1);
                     else
                     {
-                        var ExchangeRate =  obj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
+                        var ExchangeRate = obj.GetExchangeRateByDate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
                         //var ExchangeRate =  obj.GetCurrentMonthExchangeRate((DateTime)firstObj.transactionDate, FirstBankAccountCurrencyType);
                         modal.ForEach(q => q.exchangeRate = ExchangeRate);
                     }
@@ -664,6 +680,6 @@ namespace Purchases.Controllers
             return new JsonResult { Data = data, MaxJsonLength = 50000000, JsonRequestBehavior = JsonRequestBehavior.AllowGet };
         }
 
-        
+
     }
 }
