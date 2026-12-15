@@ -657,12 +657,12 @@
                                 أسعار الصرف
                             </a>
                         </li>
-                        @*<li>
-                                <a href="@Url.Action("Index", "items")">
-                                    <i class="fab fa-product-hunt"></i>
-                                    الأصناف
-                                </a>
-                            </li>*@
+                        <li>
+                            <a href="@Url.Action("Index", "AccountSubs")">
+                                <i class="fab fa-product-hunt"></i>
+                                الايضاحات
+                            </a>
+                        </li>
                         <li>
                             <a href="@Url.Action("Index", "Recipients")">
                                 <i class="fa fa-users-cog"></i>
@@ -690,7 +690,7 @@
                         <li>
                             <a href="@Url.Action("TaxReport", "Reports")">
                                 <i class="fas fa-file-invoice-dollar"></i>
-                               تقارير الضرائب
+                                تقارير الضرائب
                             </a>
                         </li>
                         <li>
@@ -727,6 +727,12 @@
                             <a href="@Url.Action("FinalAccountingReports", "Reports")">
                                 <i class="fas fa-book"></i>
                                 الحسابات الختامية
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("OpeningBalancesReport", "Reports")">
+                                <i class="fas fa-book"></i>
+                                الارصدة الافتتاحية
                             </a>
                         </li>
                     </ul>

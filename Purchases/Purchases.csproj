@@ -845,6 +845,7 @@
     <Content Include="Views\Reports\printBankBalance.cshtml" />
     <Content Include="Views\Reports\printOpeningBalancesData.cshtml" />
     <Content Include="Views\AccountSubs\Index.cshtml" />
+    <Content Include="Views\Reports\OpeningBalancesReport.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

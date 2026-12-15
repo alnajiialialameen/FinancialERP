@@ -1413,41 +1413,68 @@ namespace Purchases.Controllers
         {
             BaseClass baseClass = new BaseClass();
             string txtSumOfBous = baseClass.ChangeNumberToText(amount.ToString(), 0);
-            
-            return Json(new { amount = amount, text = txtSumOfBous }, JsonRequestBehavior.AllowGet);        
+
+            return Json(new { amount = amount, text = txtSumOfBous }, JsonRequestBehavior.AllowGet);
         }
 
-
-        public ActionResult printOpeningBalancesData()
+        public ActionResult PrintOpeningBalancesData(int? financialStatementNoteId)
         {
             try
             {
                 var userId = User.Identity.GetUserId();
 
-                int? financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
-                string financialCycleYear = sh.GetUserCurrentFinancialCycleYear(userId);
+                var financialCycleId = sh.GetUserCurrentFinancialCycleId(userId);
+                var financialCycleYear = sh.GetUserCurrentFinancialCycleYear(userId);
 
                 var data = db.OpeningBalanceDetails
-                    .Where(q => q.OpeningBalance.FinancialCycleId == financialCycleId)
-                    .Select(ob => new OpeningBalanceVM
+                            .AsNoTracking()
+                            .Where(ob =>
+                                ob.OpeningBalance.FinancialCycleId == financialCycleId &&
+                                ob.AccountTree.AccountSubs.Any(q=> q.FinancialStatementNoteId == financialStatementNoteId) &&
+                                Math.Abs((ob.Debit ?? 0) - (ob.Credit ?? 0)) > 0
+                            )
+                            .Select(ob => new
+                            {
+                                NotNumber = ob.AccountTree.AccountSubs
+                                    .Select(sub => sub.FinancialStatementNote.NotNumber)
+                                    .FirstOrDefault(),
+                                ReportTitle = ob.AccountTree.AccountSubs
+                                    .Select(sub => sub.FinancialStatementNote.ReportTitle)
+                                    .FirstOrDefault(),
+
+                                Item = new OpeningBalanceVM
+                                {
+                                    Id = ob.Id,
+                                    AccTreeId = ob.AccTreeId ?? 0,
+                                    AccNature = ob.AccountTree.AccountNature.Name,
+                                    AccTreeName = ob.AccountTree.AccName,
+                                    Credit = ob.Credit,
+                                    Debit = ob.Debit,
+                                    Amount = ob.Debit > 0? ob.Debit : ob.Credit,
+                                    Diff = Math.Abs((ob.Debit ?? 0) - (ob.Credit ?? 0)),
+                                    FinancialCycle = financialCycleYear,
+                                    FinancialCycleId = financialCycleId
+                                }
+                            })
+                            .ToList();
+                // 8114299 == 50
+                var result = data
+                    .GroupBy(x => x.ReportTitle)
+                    .Select(g => new OpeningBalanceReportDto
                     {
-                        Id = ob.Id,
-                        AccTreeId = ob.AccTreeId ?? 0,
-                        AccNature = ob.AccountTree.AccountNature.Name,
-                        AccTreeName = ob.AccountTree.AccName,
-                        Credit = ob.Credit,
-                        Debit = ob.Debit,
-                        Diff = Math.Abs((ob.Debit ?? 0) - (ob.Credit ?? 0)),
-                        FinancialCycle = financialCycleYear,
-                        FinancialCycleId = financialCycleId
+                        ReportTitle = g.Key,
+                        NotNumber = g.FirstOrDefault().NotNumber,
+                        Items = g.Select(x => x.Item).ToList()
                     })
-                    .Where(q => q.Diff > 0)
                     .ToList();
 
-                return View(data);
+                ViewBag.FinancialCycle = financialCycleYear;
+                return View(result);
             }
             catch (Exception ex)
             {
+                // Log exception here
+
                 return Json(new
                 {
                     Message = "حدث خطأ أثناء جلب البيانات",
@@ -1458,6 +1485,13 @@ namespace Purchases.Controllers
             }
         }
 
+        public ActionResult OpeningBalancesReport()
+        {
+            ViewBag.Year = userYear;
+            return View();
+        }
+
 
     }
+
 }

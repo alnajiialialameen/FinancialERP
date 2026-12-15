@@ -1,9 +1,15 @@
-﻿@model IEnumerable<Purchases.Models.ViewModel.OpeningBalanceVM>
+﻿@model IEnumerable<Purchases.Models.ViewModel.OpeningBalanceReportDto>
 
 @{
     ViewBag.Title = "الارصدة الافتتاحية";
     Layout = "~/Views/Shared/_LayoutPrint.cshtml";
 }
+
+<style>
+    .bg-foot{
+        background-color: #0094ffff
+    }
+</style>
 
 <section class="invoiceCupps">
     <div class="invoice-Cupps-header">
@@ -23,7 +29,7 @@
     </div>
 
     <div class="invoice-Cupps-Body" dir="rtl">
-        <h2 class="text-center"><u> الارصدة الافتتاحية للعام المالي @Model.FirstOrDefault().FinancialCycle م</u></h2>
+        <h2 class="text-center"><u> الارصدة الافتتاحية للعام المالي @ViewBag.FinancialCycle م</u></h2>
         <div class="arline-header">
             <div class="row">
                 <div class="col-md-12 text-right">
@@ -35,40 +41,34 @@
 
     <div class="text-center invoice-Cupps-details" dir="rtl" style="width:100%;margin-bottom:40px;">
         <table class="cupps-table-header" >
-           <thead>
-               <tr>
-                   <th>
-                       #
-                   </th>
-                   <th>
-                       اسم البند
-                   </th>
-                   <th>
-                       الدائن
-                   </th>
-                   <th>
-                       المدين
-                   </th>
-               </tr>
-           </thead>
            <tbody id="myTBodey">
                @{
-                   foreach (var item in Model.ToList())
+                   foreach (var obj in Model.ToList())
                    {
-                        <tr>
-                            <td>@item.Id</td>
-                            <td class="text-right" style="padding-right:20px;">@item.AccTreeName</td>
-                            <td class="numberFormat">@item.Credit</td>
-                            <td class="numberFormat">@item.Debit</td>
-                        </tr>
+                       <tr>
+                           <td colspan="4" class="text-right">ايضاح رقم(@obj.NotNumber) - @obj.ReportTitle</td>
+                       </tr>
+                       <tr>
+                           <th>#</th>
+                           <th>اسم البند</th>
+                           <th>المبلغ</th>
+                       </tr>
+                       foreach (var item in obj.Items)
+                       {
+                           <tr>
+                               <td>@item.Id</td>
+                               <td class="text-right" style="padding-right:20px;">@item.AccTreeName</td>
+                               <td class="numberFormat">@item.Amount</td>
+                           </tr>
+                       }
+
+                       <tr class="bg-info">
+                           <td colspan="2" class="bg-foot">  اجمالي المبلغ :</td>
+                           <td colspan="1" class="bg-foot numberFormat">@obj.Items.Sum(q => q.Amount)</td>
+                       </tr>
                    }
                }
 
-               <tr class="footer">
-                   <th colspan="2">  اجمالي المبلغ :</th>
-                   <th colspan="2" class="numberFormat">@Model.Sum(q=> q.Credit)</th>
-                   <th colspan="2" class="numberFormat">@Model.Sum(q=> q.Debit)</th>
-               </tr>
 
            </tbody>
         </table>
